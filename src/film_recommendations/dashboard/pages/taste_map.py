@@ -293,7 +293,11 @@ def _ai_summary_body(text: str, error: str | None) -> list[Component]:
         return [html.P(error, className="detail-placeholder", style={"color": COLORS["text_secondary"]})]
     if not text.strip():
         return [html.P("No summary available.", className="detail-placeholder")]
-    return [html.P(paragraph.strip(), className="taste-ai-paragraph") for paragraph in text.split("\n\n") if paragraph.strip()]
+    return [
+        html.P(paragraph.strip(), className="taste-ai-paragraph")
+        for paragraph in text.split("\n\n")
+        if paragraph.strip()
+    ]
 
 
 @callback(

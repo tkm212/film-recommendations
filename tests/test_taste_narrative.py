@@ -36,8 +36,12 @@ class TestNarrativeContext:
 class TestGenerateNarrative:
     def test_missing_api_key_returns_message(self, sample_features_df: pd.DataFrame) -> None:
         df = sample_features_df.assign(Rating=4.0, cluster=0, cluster_label="Cluster 1")
-        with patch("film_recommendations.taste_narrative.narrative_settings", return_value=(None, "gpt-4o-mini", "http://x")):
-            text, err = generate_taste_narrative(df, projection="pca", n_clusters=3, genres=None, languages=None, years=None, ratings=None)
+        with patch(
+            "film_recommendations.taste_narrative.narrative_settings", return_value=(None, "gpt-4o-mini", "http://x")
+        ):
+            text, err = generate_taste_narrative(
+                df, projection="pca", n_clusters=3, genres=None, languages=None, years=None, ratings=None
+            )
         assert text == ""
         assert err is not None
         assert "OPENAI_API_KEY" in err
@@ -46,7 +50,10 @@ class TestGenerateNarrative:
         df = sample_features_df.assign(Rating=4.0, cluster=0, cluster_label="Cluster 1")
         mock_post = MagicMock()
         with (
-            patch("film_recommendations.taste_narrative.narrative_settings", return_value=("sk-test", "gpt-4o-mini", "http://x")),
+            patch(
+                "film_recommendations.taste_narrative.narrative_settings",
+                return_value=("sk-test", "gpt-4o-mini", "http://x"),
+            ),
             patch("film_recommendations.taste_narrative.requests.post", mock_post) as post,
         ):
             mock_response = MagicMock()
@@ -67,7 +74,10 @@ class TestGenerateNarrative:
     def test_force_refresh_bypasses_cache(self, sample_features_df: pd.DataFrame) -> None:
         df = sample_features_df.assign(Rating=4.0, cluster=0, cluster_label="Cluster 1")
         with (
-            patch("film_recommendations.taste_narrative.narrative_settings", return_value=("sk-test", "gpt-4o-mini", "http://x")),
+            patch(
+                "film_recommendations.taste_narrative.narrative_settings",
+                return_value=("sk-test", "gpt-4o-mini", "http://x"),
+            ),
             patch("film_recommendations.taste_narrative.requests.post") as post,
         ):
             mock_response = MagicMock()
@@ -75,7 +85,9 @@ class TestGenerateNarrative:
             mock_response.json.return_value = {"choices": [{"message": {"content": "Paragraph one."}}]}
             post.return_value = mock_response
 
-            generate_taste_narrative(df, projection="pca", n_clusters=3, genres=None, languages=None, years=None, ratings=None)
+            generate_taste_narrative(
+                df, projection="pca", n_clusters=3, genres=None, languages=None, years=None, ratings=None
+            )
             generate_taste_narrative(
                 df,
                 projection="pca",
