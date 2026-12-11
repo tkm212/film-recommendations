@@ -91,7 +91,8 @@ def group_importance(coef_df: pd.DataFrame) -> pd.DataFrame:
         share (fraction of total abs mass).
     """
     grouped = (
-        coef_df.groupby(["group", "group_label"], as_index=False)["abs_coefficient"]
+        coef_df
+        .groupby(["group", "group_label"], as_index=False)["abs_coefficient"]
         .sum()
         .rename(columns={"abs_coefficient": "total_abs_coefficient"})
         .sort_values("total_abs_coefficient", ascending=False)

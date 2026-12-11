@@ -29,6 +29,18 @@ uv run python scripts/main.py --ingest
 
 Use `--port` to serve on a different port.
 
+### Self-improving model search
+
+`scripts/hillclimb.py` runs a recursive hillclimb over model families, TF-IDF sizes, embedding PCA depth, boosting knobs, and film-culture features (release era, runtime buckets, cast/plot text):
+
+```bash
+uv run python scripts/hillclimb.py --rounds 5
+uv run python scripts/hillclimb.py --loop --sleep-seconds 300
+uv run python scripts/hillclimb.py --rounds 1 --apply-best
+```
+
+Champion state: `outputs/model_hillclimb_state.json`. Trial log: `outputs/model_hillclimb_history.csv`.
+
 ## Getting started with your project
 
 ### 1. Create a New Repository
