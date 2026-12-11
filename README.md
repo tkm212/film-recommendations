@@ -29,6 +29,8 @@ uv run python scripts/main.py --ingest
 
 Use `--port` to serve on a different port.
 
+The Taste map page can generate a short AI summary at the bottom when `OPENAI_API_KEY` is set in `.env` (see `.env.example`).
+
 ## Getting started with your project
 
 ### 1. Create a New Repository
