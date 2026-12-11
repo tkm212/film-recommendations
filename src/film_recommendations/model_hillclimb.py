@@ -210,11 +210,14 @@ def build_recipe_pipeline(recipe: ModelRecipe, emb_cols: list[str] | None = None
             (
                 "txt",
                 Pipeline([
-                    ("tfidf", TfidfVectorizer(
-                        max_features=recipe.hgb_tfidf_max,
-                        ngram_range=TFIDF_NGRAM_RANGE,
-                        min_df=TFIDF_MIN_DF,
-                    )),
+                    (
+                        "tfidf",
+                        TfidfVectorizer(
+                            max_features=recipe.hgb_tfidf_max,
+                            ngram_range=TFIDF_NGRAM_RANGE,
+                            min_df=TFIDF_MIN_DF,
+                        ),
+                    ),
                     ("svd", AdaptiveTruncatedSVD(n_components=recipe.hgb_svd_dim, random_state=RANDOM_STATE)),
                 ]),
                 "merged_text",
@@ -392,7 +395,9 @@ def mutate_recipe(champion: ModelRecipe, rng: np.random.Generator) -> ModelRecip
 
     if family == "hgb_hybrid":
         data["hgb_max_depth"] = int(np.clip(champion.hgb_max_depth + rng.integers(-1, 2), 2, 10))
-        data["hgb_learning_rate"] = float(np.clip(champion.hgb_learning_rate * 10 ** rng.uniform(-0.25, 0.25), 0.01, 0.3))
+        data["hgb_learning_rate"] = float(
+            np.clip(champion.hgb_learning_rate * 10 ** rng.uniform(-0.25, 0.25), 0.01, 0.3)
+        )
         data["hgb_max_iter"] = int(np.clip(champion.hgb_max_iter + rng.integers(-100, 101), 150, 1200))
 
     # Film-knowledge nudges: people_text and era often help taste models.
