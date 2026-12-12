@@ -549,3 +549,38 @@ body {
   flex-direction: column;
   gap: 16px;
 }
+
+.universe-panel {
+  background: #060814;
+  border-color: #1e1b4b;
+  box-shadow:
+    0 0 0 1px rgba(91, 33, 182, 0.25),
+    0 8px 32px rgba(12, 10, 31, 0.45);
+}
+
+.universe-panel .js-plotly-plot .plotly .modebar {
+  background: rgba(6, 8, 20, 0.85) !important;
+}
+
+.taste-ai-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.taste-ai-summary {
+  min-height: 4.5rem;
+}
+
+.taste-ai-paragraph {
+  color: #1e293b;
+  line-height: 1.65;
+  margin: 0 0 0.85rem;
+}
+
+.taste-ai-paragraph:last-child {
+  margin-bottom: 0;
+}
