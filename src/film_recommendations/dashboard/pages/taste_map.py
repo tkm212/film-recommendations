@@ -13,6 +13,7 @@ from ...film_taste_space import (
     nonlinear_projection_label,
     recommend_similar_films,
 )
+from ...taste_narrative import generate_taste_narrative
 from .. import data
 from ..components import card, data_table, page_header, section_title
 from ..figures import empty_figure, taste_map_figure, taste_reference_figure, taste_timeline_figure
@@ -242,6 +243,29 @@ def layout() -> html.Div:
         card([html.Div(id="tm-cluster-cards")]),
         section_title("Cluster summary"),
         card([data_table("tm-summary", SUMMARY_COLUMNS, sortable=True)]),
+        section_title("AI taste summary"),
+        card([
+            html.Div(
+                className="taste-ai-header",
+                children=[
+                    html.P(
+                        "A short narrative from your current filters and clusters (OpenAI).",
+                        className="detail-meta",
+                        style={"margin": 0},
+                    ),
+                    html.Button("Regenerate", id="tm-ai-refresh", n_clicks=0, className="nav-link"),
+                ],
+            ),
+            dcc.Loading(
+                id="tm-ai-loading",
+                type="default",
+                children=html.Div(
+                    id="tm-ai-summary",
+                    className="taste-ai-summary",
+                    children=html.P("Generating summary…", className="detail-placeholder"),
+                ),
+            ),
+        ]),
     ])
 
 
@@ -262,6 +286,50 @@ def _click_from_maps(scatter_click, reference_click):
     if callback_context.triggered_id == "tm-reference":
         return reference_click
     return scatter_click
+
+
+def _ai_summary_body(text: str, error: str | None) -> list[Component]:
+    if error:
+        return [html.P(error, className="detail-placeholder", style={"color": COLORS["text_secondary"]})]
+    if not text.strip():
+        return [html.P("No summary available.", className="detail-placeholder")]
+    return [
+        html.P(paragraph.strip(), className="taste-ai-paragraph")
+        for paragraph in text.split("\n\n")
+        if paragraph.strip()
+    ]
+
+
+@callback(
+    Output("tm-ai-summary", "children"),
+    Input("tm-clusters", "value"),
+    Input("tm-genre", "value"),
+    Input("tm-lang", "value"),
+    Input("tm-years", "value"),
+    Input("tm-rating", "value"),
+    Input("tm-projection", "value"),
+    Input("tm-ai-refresh", "n_clicks"),
+)
+def update_taste_ai_summary(n_clusters, genres, languages, years, ratings, projection, refresh_clicks):
+    if not data.has_taste_space():
+        return _ai_summary_body("", "Taste map data is not available.")
+
+    n_clusters = n_clusters or 6
+    projection = projection or "pca"
+    df = _filtered_df(genres, languages, years, ratings, n_clusters, projection)
+    force = callback_context.triggered_id == "tm-ai-refresh" and (refresh_clicks or 0) > 0
+
+    text, error = generate_taste_narrative(
+        df,
+        projection=projection,
+        n_clusters=n_clusters,
+        genres=genres,
+        languages=languages,
+        years=years,
+        ratings=ratings,
+        force_refresh=force,
+    )
+    return _ai_summary_body(text, error)
 
 
 def _click_selection(click_data: dict | None) -> tuple[str | None, int | float | None, str]:
