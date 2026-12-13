@@ -1,0 +1,474 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[letterpaper,margin=0.72in,top=0.7in,bottom=0.7in]{geometry}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{setspace}
+
+\setstretch{1.04}
+\setlength{\columnsep}{0.28in}
+\pagestyle{plain}
+
+\newcommand{\mae}{\mathrm{MAE}}
+\newcommand{\Rsq}{R^{2}}
+
+\title{}
+\author{}
+\date{}
+
+\begin{document}
+
+\twocolumn[%
+\begin{@twocolumnfalse}
+\centering
+{\LARGE\bfseries What Predicts One Viewer's Ratings?\\[0.35em]
+\large A Controlled Comparison of Content Models\\ on a Personal Letterboxd History\par}
+\vspace{0.85em}
+{\large Tomas Kennedy-Martin\par}
+\vspace{0.25em}
+{\normalsize 11 December 2026\par}
+\vspace{0.9em}
+\begin{abstract}
+\noindent
+Collaborative filtering is unidentified when the only observations are one person's diary.
+We therefore treat personal rating prediction as a content-based regression problem and compare, on a fixed feature matrix, the linear and boosted pipelines already implemented for this diary.
+The data are 457 Letterboxd ratings (September 2015--November 2026) joined to TMDB metadata, bag-of-words text, and frozen MiniLM sentence embeddings.
+Under five-fold cross-validation the best models are ridge regression on TF--IDF text and a histogram gradient-boosting hybrid.
+Their mean absolute errors are \(0.538\) and \(0.539\) stars, against \(0.687\) for the training-mean baseline and \(0.592\) for the public TMDB score rescaled to the Letterboxd range.
+The two learned models differ by \(0.001\) stars on average across folds, so the ranking is not identified.
+A chronological holdout of the last 92 diary entries reverses the picture: a metadata-only ridge model (\(0.539\)) ties the rescaled public score (\(0.541\)), and both beat text and boosting.
+Neutralising vote and popularity features removes most of the cross-validated gain over that public score.
+Sentence embeddings never help.
+Exponential down-weighting of older rows, at a pre-specified half-life of two years, cuts the chronological error of the linear text model from \(0.557\) to \(0.532\) stars and moves it just ahead of the public score.
+Spearman correlation does not change.
+The discount repairs the level of the prediction, not the ordering.
+The result is not a new architecture.
+It is evidence that, at this sample size, model class is second-order, public quality signals dominate transfer across time, and the deployable predictor is the linear TF--IDF ridge already in the repository, fit with recency weights, rather than the gradient-boosting model selected by a three-fold screen.
+\end{abstract}
+\vspace{1.15em}
+\end{@twocolumnfalse}
+]
+
+\section{Introduction}
+\label{sec:intro}
+
+Recommender systems are usually identified from a user--item matrix.
+Matrix factorisation and its probabilistic variants recover latent taste by pooling many raters \citep{koren2009matrix,salakhutdinov2008probabilistic,rendle2010factorization}.
+A personal diary does not have that matrix.
+There is one rater, a few hundred films, and a content record for each title.
+The feasible estimator is content-based \citep{lops2011content}: map observable properties of a film to the rating that this viewer assigned.
+
+That mapping is easy to overfit and easy to mis-rank.
+With a few hundred rows, a more flexible regressor can win a small cross-validation by chance, and features that summarise the rest of the world's opinion (vote averages, popularity) can masquerade as personal taste.
+Both failure modes matter here.
+The training code selects a production model by three-fold mean absolute error, and the checked-in comparison names a gradient-boosting hybrid as best.
+This paper asks whether that selection survives a more stable protocol, a temporal split, and an ablation of crowd-sourced quality signals.
+
+We contribute a controlled comparison, not a new model family.
+Every candidate consumes the same TMDB feature table.
+Hyperparameters are those committed in the training code, not retuned on the test fold.
+We report rating error and half-star decision accuracy \citep{herlocker2004evaluating,steck2013evaluation}, and we separate in-sample reshuffling from prediction of later diary entries.
+The practical conclusion is narrow and actionable: keep the ridge TF--IDF pipeline, fit it with recency weights when the target is the current star level, do not promote boosting on the strength of the three-fold screen, and treat TMDB vote statistics as a feature that must be disclosed, because they carry a large share of the measured skill.
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Collaborative and content-based prediction.}
+The Netflix-era factor models showed that low-rank user and item factors predict ratings when both sides of the matrix are observed \citep{koren2009matrix}.
+Factorisation machines generalise that idea to side features \citep{rendle2010factorization}, and industrial rankers stack content, identity, and behaviour in deep networks \citep{covington2016deep}.
+None of these identify a user factor from a single row of users.
+Content-based filtering instead represents items by attributes and text and learns one preference function \citep{lops2011content}.
+That is the correct likelihood for a Letterboxd export.
+Collaborative-filtering practice already treats taste as non-stationary: user bias is allowed to drift, and older observations are down-weighted rather than discarded \citep{koren2009temporal}.
+With a single rater that machinery collapses to a sample weight on the loss.
+
+\paragraph{What to measure.}
+Rating prediction and top-\(k\) ranking answer different questions \citep{steck2013evaluation}.
+This diary is a regression target on a half-star lattice, so absolute error is the primary metric, with exact half-star match and within-half-star accuracy as decision metrics in the sense of \citet{herlocker2004evaluating}.
+We do not report ranking metrics: the model is asked to score films the viewer has already chosen to watch, not to order an unseen catalogue.
+
+\paragraph{Linear text models and boosting.}
+Ridge regression was introduced to stabilise coefficients when predictors are collinear \citep{hoerl1970ridge}.
+Bag-of-words TF--IDF with \(\ell_2\) regularisation remains a strong small-sample baseline for text regression.
+Gradient boosting builds an additive expansion of weak trees \citep{friedman2001greedy}; histogram-based variants make that expansion practical in high dimension \citep{ke2017lightgbm}.
+Our boosted candidate is scikit-learn's histogram gradient-boosting regressor \citep{pedregosa2011scikit}, not LightGBM itself.
+The comparison is between a linear sparse model and one dense non-linear model at fixed hyperparameters.
+
+\paragraph{Frozen sentence embeddings.}
+Siamese BERT encoders produce fixed sentence vectors that transfer across tasks \citep{reimers2019sentence}.
+MiniLM distils that encoder into a smaller transformer \citep{wang2020minilm}.
+We use the public \texttt{all-MiniLM-L6-v2} checkpoint (384 dimensions) as a frozen featuriser.
+The embedding pipelines then compress those coordinates with a PCA fitted inside each training fold.
+The experiment tests whether this representation adds anything to lexical TF--IDF on a few hundred personal labels.
+
+\section{Data}
+\label{sec:data}
+
+The sample is the author's Letterboxd ratings export after TMDB resolution.
+Films that TMDB does not match are dropped by the existing ingest, leaving \(n=457\) rated titles.
+Diary dates run from 19 September 2015 to 5 November 2026.
+Ratings lie on the half-star lattice from 1.5 to 5.0; no film is scored 0.5 or 1.0.
+The mean is 3.84 stars and the sample standard deviation is 0.84.
+The distribution is shifted upward: the modal score is 4.0 (102 films), and 263 of 457 ratings are at least 4.0.
+Twenty-three original languages appear; English accounts for 69.6\% of rows.
+Median runtime is 116 minutes and the median TMDB release year is 2004.
+
+The Pearson correlation between the viewer's rating and TMDB \texttt{vote\_average} is \(0.48\).
+Release year correlates at \(-0.22\): later films in the catalogue are rated somewhat lower, which is a property of this diary rather than a claim about cinema.
+
+The label process is not stationary.
+Sorted by diary date, the first 365 ratings (through 30 August 2024) have mean 3.93.
+The last 92 (31 August 2024 through 5 November 2026) have mean 3.48.
+Mean TMDB vote average falls only from 7.52 to 7.14 on the same cut, so the rater became harsher by more than the public score moved.
+Any model that emits the historical personal mean will be biased high on the recent diary.
+That fact motivates the temporal protocol in Section~\ref{sec:protocol}.
+
+\paragraph{Features.}
+Each row carries numeric TMDB fields (runtime, popularity, vote average, vote count, budget, revenue, release year), original language, pipe-separated genres and production countries, and free text: overview, keywords, and a cast/director string.
+Derived columns used by every pipeline are log budget, log revenue, log vote count, and simple counts of genres and countries.
+Text fields are empty-string imputed.
+Sentence embeddings are the cached MiniLM matrix aligned to these 457 rows; they are a deterministic function of text and are not fit on labels.
+
+\paragraph{Leakage caveat.}
+Vote counts and popularity are taken from a current TMDB snapshot, not from the day the film was rated.
+They therefore contain information that may post-date the label.
+We treat this as an upward bias on every model that sees those columns, and we quantify it by the ablation in Section~\ref{sec:ablation}.
+Overviews and cast lists are more stable, but they are not a point-in-time store either.
+
+\section{Models}
+\label{sec:models}
+
+All estimators are the pipelines registered for the dashboard's model comparison.
+Predictions are clipped to \([0.5, 5]\) after inference, matching deployment.
+Nothing in this study retunes regularisation.
+
+\begin{description}
+\item[Mean.] Predict the mean rating of the training fold. No film features.
+\item[Crowd.] Predict \(\texttt{vote\_average}/2\), an affine map from TMDB's 0--10 score onto the Letterboxd range. No fitted parameters.
+\item[Ridge-meta.] Ridge regression (\(\alpha=2\)) on standardised numeric metadata and a one-hot language code.
+\item[Ridge-emb.] The same numeric block, plus the 384 embedding coordinates compressed by a 32-component PCA fit on the training fold.
+\item[Ridge-tfidf.] Ridge (\(\alpha=2\)) on numeric metadata, language, and separate TF--IDF blocks: overview (2{,}500 features), keywords (1{,}500), people (1{,}500), genres (800, pipe-tokenised), and countries (800, pipe-tokenised).
+N-grams are unigrams and bigrams with minimum document frequency 2.
+\item[Ridge-hybrid.] Ridge-tfidf with the PCA embedding block concatenated.
+\item[HGB-hybrid.] Histogram gradient boosting (depth 5, learning rate 0.05, 500 iterations, minimum leaf size 8, \(\ell_2\) penalty 1) on numeric metadata, language, a 32-component PCA of the embeddings, and a 100-dimensional truncated SVD of a single TF--IDF over the merged text (3{,}000 features).
+\end{description}
+
+Ridge-tfidf is the repository's historical baseline.
+HGB-hybrid is the model that three-fold cross-validation currently promotes.
+The crowd rule is the honest non-learned competitor: it asks how much of the diary is already written in the public score.
+
+\section{Protocol}
+\label{sec:protocol}
+
+\paragraph{Shuffled cross-validation.}
+We draw \(K\)-fold partitions with shuffling and seed 42, for \(K\in\{3,5\}\), using the same splitter as the training code when \(K=3\).
+Each fold fits preprocessing on its training rows only, so IDF weights, PCA axes, and SVD bases do not see the held-out documents.
+The three-fold run is a reproduction check against \texttt{outputs/model\_comparison.csv}.
+Five-fold is the primary estimate: each test fold has about 91 films, and the fold standard deviation of MAE is reported so that gaps smaller than that scatter are not treated as discoveries.
+
+\paragraph{Temporal holdout.}
+Rows are ordered by diary date.
+The last 20\% (92 films, 31 August 2024--5 November 2026) are scored once by a model fit on the preceding 365 films.
+This is the question the dashboard actually poses when it scores a film the viewer has not yet rated: does the past diary predict a later one?
+It is a single split, so we do not attach a standard error.
+We use it as a falsifier of rankings that exist only under reshuffling.
+
+\paragraph{Crowd ablation.}
+On a copy of the matrix we replace \texttt{vote\_average}, \texttt{popularity}, \texttt{vote\_count}, and \texttt{log\_vote\_count} by their column medians, which removes their variance without changing the pipeline's column contract.
+Five-fold cross-validation and the temporal split are repeated for Ridge-tfidf and HGB-hybrid.
+Budget, revenue, runtime, year, language, and all text channels remain.
+
+\paragraph{Recency weights.}
+On the chronological split only, training rows receive
+\[
+w_i = 2^{-\mathrm{age}(i)/h},
+\]
+where age is the time from the diary date to the newest training date, in years, and \(h\) is the half-life.
+The loss of Ridge and of histogram boosting accepts this vector as \texttt{sample\_weight}.
+Preprocessing (IDF, scaling, PCA, SVD) stays unweighted, so old documents still define the vocabulary.
+The half-life \(h=2\) was fixed before the run, from the size of the 2024 level shift.
+Half-lives of 1, 3, and 5 years are reported as a sensitivity grid and were read on the same holdout, so the grid minimum is optimistic.
+Effective sample size is \((\sum w)^2 / \sum w^2\).
+Test rows are never weighted: every recent rating counts once.
+
+\paragraph{Metrics.}
+For predictions \(y\) and labels \(r\),
+\[
+\mae = \tfrac{1}{n}\sum_i |\hat y_i - r_i|,
+\]
+with \(\hat y\) clipped to \([0.5,5]\).
+We also report RMSE, \(\Rsq\), Spearman rank correlation, the fraction of predictions that land on the true half-star after snapping to the nearest 0.5, and the fraction that land within one half-star of the truth.
+Spearman is undefined for the constant mean predictor and is omitted there.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Five-fold cross-validation}
+
+Table~\ref{tab:cv5} is the primary comparison.
+Ridge-tfidf attains the lowest MAE (\(0.538\)), the lowest RMSE, the highest \(\Rsq\) (\(0.311\)), the highest Spearman correlation (\(0.580\)), and the highest exact-match rate (\(0.313\)).
+HGB-hybrid is second on MAE at \(0.539\) and first on within-half-star accuracy (\(0.757\) against \(0.731\)).
+
+The fold-wise MAE gaps between these two models are \(+0.051\), \(+0.006\), \(-0.032\), \(-0.012\), and \(-0.018\) (Ridge-tfidf minus HGB-hybrid).
+The mean gap is \(-0.001\) stars.
+The fold standard deviation of either model's MAE is about \(0.04\)--\(0.05\).
+A protocol that crowns a winner from a \(0.001\) difference is fitting noise.
+
+\begin{table}[t]
+\centering
+\caption{Five-fold cross-validation on 457 ratings.
+MAE is the mean across films of out-of-fold absolute error; the \(\pm\) term is the standard deviation across the five test folds.
+Exact and \(\le 0.5\) are rates after snapping to the half-star lattice.}
+\label{tab:cv5}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & MAE & RMSE & \(\Rsq\) & Exact & \(\le 0.5\) \\
+\midrule
+Mean & \(0.687\pm0.052\) & 0.837 & \(-0.00\) & 0.223 & 0.621 \\
+Crowd & \(0.592\pm0.038\) & 0.738 & 0.219 & 0.230 & 0.685 \\
+Ridge-meta & \(0.560\pm0.041\) & 0.719 & 0.257 & 0.271 & 0.735 \\
+Ridge-emb & \(0.565\pm0.043\) & 0.733 & 0.230 & 0.289 & 0.711 \\
+Ridge-tfidf & \(\mathbf{0.538\pm0.050}\) & \(\mathbf{0.693}\) & \(\mathbf{0.311}\) & \(\mathbf{0.313}\) & 0.731 \\
+Ridge-hybrid & \(0.548\pm0.055\) & 0.712 & 0.272 & 0.304 & 0.724 \\
+HGB-hybrid & \(0.539\pm0.039\) & 0.699 & 0.299 & 0.300 & \(\mathbf{0.757}\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both learned models beat the crowd rule by about \(0.05\) stars of MAE and beat the personal mean by about \(0.15\) stars, a 22\% relative reduction against the mean.
+Adding MiniLM features to ridge \emph{raises} MAE from \(0.538\) to \(0.548\).
+Using embeddings instead of TF--IDF (\(0.565\)) is no better than metadata alone (\(0.560\)).
+On this sample the pretrained sentence space is redundant with, and slightly worse than, a bag of words.
+
+\subsection{The three-fold screen does not replicate}
+
+The repository selects on three-fold MAE.
+Re-running that protocol reproduces the checked-in table: HGB-hybrid \(0.556\), Ridge-tfidf \(0.563\), Ridge-hybrid \(0.573\), Ridge-meta \(0.587\), Ridge-emb \(0.602\).
+HGB-hybrid's advantage over Ridge-tfidf is \(0.007\) stars.
+The three-fold standard deviation of Ridge-tfidf's MAE is \(0.054\).
+Five-fold evaluation reverses the order.
+The selection rule and the more stable estimate disagree, and the disagreement sits inside the noise the selection rule does not report.
+
+\subsection{Later ratings}
+\label{sec:temporal}
+
+Table~\ref{tab:time} scores the last 92 diary entries from the first 365.
+The personal mean, fit at 3.93, faces a test mean of 3.48 and records MAE \(0.678\) with \(\Rsq=-0.33\).
+Shift in the rater, not lack of features, is enough to make a constant model fail.
+
+\begin{table}[t]
+\centering
+\caption{Chronological holdout: train on diary entries through 30 August 2024 (\(n=365\)), test on 31 August 2024--5 November 2026 (\(n=92\)).}
+\label{tab:time}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & MAE & \(\Rsq\) & Spearman & Exact \\
+\midrule
+Ridge-meta & \(\mathbf{0.539}\) & 0.109 & 0.462 & 0.293 \\
+Crowd & 0.541 & \(\mathbf{0.158}\) & 0.463 & 0.250 \\
+Ridge-emb & 0.547 & 0.113 & 0.449 & \(\mathbf{0.359}\) \\
+Ridge-hybrid & 0.548 & 0.128 & 0.467 & 0.326 \\
+Ridge-tfidf & 0.557 & 0.117 & 0.465 & 0.304 \\
+HGB-hybrid & 0.560 & 0.079 & \(\mathbf{0.476}\) & 0.337 \\
+Mean & 0.678 & \(-0.331\) & --- & 0.272 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under this split the metadata ridge and the unfitted crowd rule are tied at \(0.54\) MAE.
+Text and boosting, which led the shuffled evaluation, fall to \(0.56\).
+Spearman correlations compress into a band from \(0.45\) to \(0.48\); rank agreement with the rater does not single out a family.
+Exact match does favour Ridge-emb (\(0.359\)), but that is one split of 92 labels and is not supported by the MAE ordering.
+The models that travel forward in time are the ones that can follow the public score.
+Lexical features fit to a more generous earlier period do not correct the half-star drop in the rater's mean.
+
+\(\Rsq\) on the holdout is low even for the best row (\(0.16\) for the crowd rule).
+Absolute errors near half a star are real, but most variance in the recent diary remains unexplained.
+A dashboard that prints a predicted star rating should be read as a coarse prior, not as a calibrated probability of the next half-star.
+
+\subsection{Discounting older ratings}
+\label{sec:discount}
+
+Table~\ref{tab:discount} refits the chronological split with the exponential weights of Section~\ref{sec:protocol}.
+The question is whether the post-2024 drop in the rater's mean is better handled by counting 2015--2022 less, while still learning content from those films.
+
+\begin{table}[t]
+\centering
+\caption{Chronological-holdout MAE under exponential recency weights.
+\(h=\infty\) is the unweighted fit from Table~\ref{tab:time}.
+\(n_{\mathrm{eff}}\) is the effective training size.
+The pre-specified half-life is two years.}
+\label{tab:discount}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\(h\) (years) & \(n_{\mathrm{eff}}\) & Mean & Meta & TF--IDF & HGB \\
+\midrule
+\(\infty\) & 365 & 0.678 & 0.539 & 0.557 & 0.560 \\
+5 & 347 & 0.670 & 0.532 & 0.545 & 0.589 \\
+3 & 323 & 0.665 & 0.532 & 0.539 & 0.570 \\
+2 & 288 & 0.659 & 0.533 & \(\mathbf{0.532}\) & 0.559 \\
+1 & 194 & 0.643 & 0.541 & 0.523 & 0.593 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At the pre-specified half-life, Ridge-tfidf falls from \(0.557\) to \(0.532\) MAE.
+That is \(0.009\) stars better than the unfitted crowd rule (\(0.541\)) and tied with the weighted metadata ridge (\(0.533\)).
+\(\Rsq\) on the same split rises from \(0.117\) to \(0.156\).
+Spearman correlation stays at \(0.46\) (unweighted \(0.465\), weighted \(0.464\)).
+Exact half-star match rises from \(0.304\) to \(0.337\).
+The weight changes the star level the model emits.
+It does not reorder films.
+
+A weighted training mean, with no film features, moves only from \(0.678\) to \(0.659\) at \(h=2\) and to \(0.643\) at \(h=1\).
+The level shift is real, and a constant model captures part of it, but it does not reach the content models.
+The TF--IDF gain from weighting (\(0.025\) stars at \(h=2\)) is the same size as the gain in the constant model, on top of a much lower base error.
+Boosting does not benefit.
+At \(h=2\) its MAE is \(0.559\), indistinguishable from the unweighted \(0.560\), and at \(h=1\) it worsens to \(0.593\).
+A one-year half-life leaves an effective sample of 194, and the oldest training row (September 2015) is multiplied by \(0.002\).
+Trees spend that smaller sample badly.
+The linear model does not.
+
+The one-year half-life is the minimum of the grid for Ridge-tfidf, at MAE \(0.523\).
+It was not pre-specified.
+On a single split of 92 films a \(0.009\) star gap between \(h=1\) and \(h=2\) is not a selection result.
+We keep \(h=2\).
+A rating from the start of the diary then retains weight \(0.045\): small, but not deleted.
+Effective \(n\) is 288 out of 365 training rows.
+
+\subsection{Removing public quality signals}
+\label{sec:ablation}
+
+Table~\ref{tab:ablate} repeats five-fold cross-validation after vote average, popularity, and vote count are replaced by constants.
+Ridge-tfidf moves from \(0.538\) to \(0.602\) MAE.
+HGB-hybrid moves from \(0.539\) to \(0.618\).
+The crowd rule, which uses only the column we just destroyed, sits at \(0.592\).
+After the ablation, neither learned model beats that one-feature heuristic.
+Both still beat the personal mean (\(0.687\)).
+
+Of the \(0.149\) MAE that Ridge-tfidf removes relative to the mean, \(0.064\) returns when crowd columns are neutralised.
+The surviving \(0.085\) is the part that text, language, year, runtime, and money can claim.
+Spearman correlation falls from \(0.580\) to \(0.438\).
+There is a personal residue.
+It is smaller than the residue one would infer from the full feature model, and it is not large enough to outperform the public score on its own.
+
+On the temporal split the same ablation is harsher.
+Ridge-tfidf rises to MAE \(0.643\) (\(\Rsq=-0.11\)) and HGB-hybrid to \(0.694\) (\(\Rsq=-0.43\)), against a mean baseline of \(0.678\) and a crowd rule of \(0.541\).
+Without contemporaneous popularity features, boosting does not beat predicting the training mean on later diary entries.
+Content transfer across the 2024 break is weak.
+
+\begin{table}[t]
+\centering
+\caption{Five-fold MAE after replacing vote average, popularity, and vote count with column medians.
+Full-model MAE from Table~\ref{tab:cv5} is repeated for comparison.}
+\label{tab:ablate}
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Model & Full MAE & Ablated MAE \\
+\midrule
+Ridge-tfidf & 0.538 & 0.602 \\
+HGB-hybrid & 0.539 & 0.618 \\
+Crowd (unchanged) & 0.592 & 0.592 \\
+Mean (unchanged) & 0.687 & 0.687 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Model class is not the binding constraint.}
+The hypothesis that a non-linear hybrid would dominate a linear text model is not supported once the split is varied.
+HGB-hybrid and Ridge-tfidf are interchangeable under five-fold MAE.
+HGB-hybrid's three-fold win is smaller than the fold scatter of the linear model.
+Boosting's extra capacity is spent on a few hundred rows of sparse text and a public vote feature that is already nearly linear in the label (correlation \(0.48\)).
+That is the regime in which ridge was designed to be used \citep{hoerl1970ridge}, and it is the regime in which an additive tree expansion \citep{friedman2001greedy} has little left to explain.
+
+\paragraph{Embeddings are the wrong inductive bias here.}
+MiniLM is trained to place semantically similar sentences near each other \citep{reimers2019sentence,wang2020minilm}.
+Personal ratings are not a semantic-similarity label.
+Two films can share a plot embedding and receive different scores because of pace, performance, or simply because the rater was in a different mood.
+TF--IDF, brittle as it is, can put weight on proper names and genre tokens that actually recur in this diary.
+Concatenating a 32-dimensional semantic summary to that representation adds collinear coordinates and a small amount of variance.
+The MAE increase from Ridge-tfidf to Ridge-hybrid is the empirical signature.
+
+\paragraph{What the model is actually fitting.}
+A large piece of the shuffled-CV skill is the public vote.
+This does not make the feature illegitimate for ranking unseen films: at prediction time TMDB's score is known, and a viewer who partly agrees with the crowd should want that signal in the model.
+It does change the story the dashboard should tell.
+The fitted pipeline is a hybrid of ``what does everyone think'' and ``what does this diary add,'' and the second term is the smaller one.
+Reporting a content model without saying so overstates how much of the viewer's taste has been identified.
+The temporal result is stronger still.
+Once the rater's mean drops by almost half a star, unweighted models that tracked the earlier, kinder period lose to a rescaling of the public score.
+Taste drift dominates architecture.
+Section~\ref{sec:discount} shows that the drift is correctable in the loss without a new feature family: recency weights pull Ridge-tfidf back in front of the public score on the recent diary, and they leave rank correlation where it was.
+
+\paragraph{What we would deploy.}
+For the existing dashboard, Ridge-tfidf remains the preferred fitted model.
+It leads the shuffled table on MAE, RMSE, \(\Rsq\), Spearman correlation, and exact match, and it is the model for which coefficient importances are already defined.
+When the target is the rating the viewer would give now, fit that same pipeline with sample weights at a two-year half-life.
+That is the setting that was declared before the holdout was scored, and on that holdout it is the first learned model to edge the crowd rule (\(0.532\) against \(0.541\)).
+Do not apply the same weights to HGB-hybrid; they make it worse.
+We would not deploy Ridge-emb or Ridge-hybrid.
+We would still show the crowd rule beside the prediction.
+The margin over it is about a hundredth of a star.
+
+We would not spend the next iteration on a larger booster, a second embedding model, or a search over tree depth.
+The binding limits are sample size, label shift, and point-in-time features.
+A useful follow-up is to store TMDB vote statistics as observed at ingest time and to re-estimate the half-life on a later diary cut, not to widen the hypothesis class.
+
+\section{Limitations}
+\label{sec:limits}
+
+The study covers one rater.
+Nothing in the tables estimates how the same pipelines would behave for a viewer whose correlation with TMDB is weak.
+The temporal protocol is one cut, chosen to match the code's 20\% holdout fraction, not a rolling backtest.
+The half-life grid was scored on that same cut.
+Only \(h=2\) was fixed in advance, and the one-year minimum should not be read as a tuned result.
+Hyperparameters are fixed at the repository defaults, so a carefully nested search could move HGB-hybrid or the ridge penalty by a few hundredths of a star.
+We did not run that search: the fold noise already exceeds the gap any such search would have to beat to change the conclusion.
+Features are a current TMDB snapshot.
+The ablation is the remedy we have, and it is not a substitute for a feature store.
+Finally, the labels are conditional on watching.
+The model predicts the rating of a film this viewer chose, which is a different estimand from the rating of a random catalogue title.
+Catalogue recommendation would need a correction for that selection, and this paper does not provide one.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+On 457 personal ratings, a linear TF--IDF ridge and a histogram gradient-boosting hybrid are tied near \(0.54\) stars of five-fold MAE.
+Both beat the training mean by about \(0.15\) stars and the rescaled TMDB score by about \(0.05\).
+The boosting model's lead under the repository's three-fold rule is \(0.007\) stars and does not survive five-fold evaluation.
+Frozen sentence embeddings do not improve on bag-of-words features.
+On diary entries from late 2024 through 2026, an unweighted metadata ridge and the public score are tied, and both beat unweighted text models.
+Giving training rows a two-year half-life changes that: Ridge-tfidf's holdout MAE falls from \(0.557\) to \(0.532\), just ahead of the public score, while Spearman correlation stays at \(0.46\).
+A one-year half-life is lower still (\(0.523\)) and was chosen after seeing the split.
+Boosting does not improve under the same weights.
+Stripping vote and popularity features drops the best cross-validated MAE from \(0.538\) to \(0.602\), which no longer beats the public score alone.
+
+The model to keep is Ridge-tfidf, with recency weights when the target is the current star.
+The result to remember is why: at this scale future ratings move with the crowd and with the viewer's own changing mean.
+A discount tracks the mean.
+It does not invent a new ranking, and a more flexible content model does not capture what those two numbers leave behind.
+
+\paragraph{Reproducibility.}
+The comparison is produced by \texttt{research/run\_rating\_study.py} and stored in \texttt{research/results.json}.
+It imports the registered pipelines, so the numbers track the training code rather than a parallel implementation.
+Random seed 42, clip bounds \([0.5, 5]\), and the ridge and boosting hyperparameters are the constants in that code.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
