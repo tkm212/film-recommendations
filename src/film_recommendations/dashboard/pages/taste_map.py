@@ -1,6 +1,5 @@
 """Taste map page: PCA/UMAP embedding space with clusters and discovery tools."""
 
-import dash
 import pandas as pd
 from dash import Input, Output, callback, callback_context, dcc, html
 from dash.development.base_component import Component
@@ -253,7 +252,7 @@ def layout() -> html.Div:
                         className="detail-meta",
                         style={"margin": 0},
                     ),
-                    html.Button("Regenerate", id="tm-ai-refresh", n_clicks=0, className="nav-link"),
+                    html.Button("Regenerate", id="tm-ai-refresh", n_clicks=0, className="btn"),
                 ],
             ),
             dcc.Loading(
@@ -488,6 +487,3 @@ def update_taste_detail(scatter_click, reference_click):
     if row is None:
         return detail_placeholder("Film not found in the current dataset.")
     return film_detail_card(row)
-
-
-dash.register_page(__name__, path="/taste", name="Taste map", title="Film Recommendations — Taste map", layout=layout)

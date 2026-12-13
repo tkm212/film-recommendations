@@ -39,6 +39,7 @@ from film_recommendations.data_access import get_film_ratings
 from film_recommendations.embeddings import add_merged_text, attach_embeddings, embedding_column_names
 from film_recommendations.feature_extraction import create_features
 from film_recommendations.feature_importance import analyze_model
+from film_recommendations.film_picks import fill_unseen_predictions
 from film_recommendations.film_taste_space import attach_taste_coordinates, load_embedding_matrix
 from film_recommendations.film_universe import (
     expected_universe_count,
@@ -366,6 +367,7 @@ def prepare_taste_map(predictions_df: pd.DataFrame) -> pd.DataFrame | None:
     if "in_library" not in universe_df.columns:
         universe_df["in_library"] = True
 
+    universe_df = fill_unseen_predictions(universe_df, cache_path, MODEL_FILE)
     enriched = attach_taste_map(universe_df, cache_path)
     return enriched if "pc1" in enriched.columns else None
 

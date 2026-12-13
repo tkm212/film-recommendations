@@ -1,26 +1,12 @@
 """Overview page: model metrics and charts with cross-filtering controls."""
 
-import dash
 import pandas as pd
 from dash import Input, Output, callback, dcc, html
 from dash.development.base_component import Component
 
 from .. import data
-from ..components import card, data_table, metric_card, metric_row, page_header, section_title
+from ..components import card, metric_card, metric_row, page_header
 from ..figures import empty_figure, error_histogram_figure, mae_by_rating_figure, predicted_vs_actual_figure
-from ..theme import COLORS
-
-MISS_COLUMNS = [
-    {"name": "Watched", "id": "Date"},
-    {"name": "Film", "id": "Name"},
-    {"name": "Year", "id": "Year"},
-    {"name": "Genres", "id": "genres_display"},
-    {"name": "Language", "id": "language_display"},
-    {"name": "Runtime", "id": "runtime_display"},
-    {"name": "Your rating", "id": "Rating"},
-    {"name": "Predicted", "id": "pred"},
-    {"name": "Error", "id": "err"},
-]
 
 
 def _toolbar_item(label: str, component: Component, extra_class: str = "") -> html.Div:
@@ -35,11 +21,9 @@ def layout() -> html.Div:
     year_min, year_max = data.year_bounds()
     model_name = data.get_selected_model()
     subtitle = (
-        f"Out-of-fold predictions from {model_name} (3-fold CV). "
-        "Every rating below was predicted by a model that never saw that film during training."
+        f"Filtered view of the {model_name} out-of-fold scores."
         if model_name
-        else "Out-of-fold predictions from 3-fold cross-validation — "
-        "every rating below was predicted by a model that never saw that film during training."
+        else "Filtered view of the out-of-fold scores."
     )
 
     toolbar = html.Div(
@@ -95,10 +79,7 @@ def layout() -> html.Div:
 
     return html.Div([
         toolbar,
-        page_header(
-            "Model overview",
-            subtitle,
-        ),
+        page_header("Fit", subtitle),
         html.Div(id="ov-metrics"),
         html.Div(
             className="graph-grid-2",
@@ -108,25 +89,7 @@ def layout() -> html.Div:
             ],
         ),
         card([dcc.Graph(id="ov-mae", config={"displayModeBar": False})]),
-        html.Div(
-            children=[
-                section_title("Out-of-fold predictions"),
-                card([data_table("ov-table", MISS_COLUMNS, page_size=10, sortable=True)]),
-            ],
-        ),
     ])
-
-
-def _prediction_records(df: pd.DataFrame) -> list[dict]:
-    """All filtered rows formatted for the table, worst misses first."""
-    display = df[["Date", "Name", "Year", "Rating", "pred", "err"]].copy()
-    display["Date"] = display["Date"].dt.date.astype(str)
-    display["genres_display"] = df["genres"].str.replace("|", ", ", regex=False)
-    display["language_display"] = df["original_language"].map(data.language_name)
-    display["runtime_display"] = df["runtime"].map(lambda r: f"{int(r)} min" if pd.notna(r) and r else "")
-    display["pred"] = display["pred"].round(2)
-    display["err"] = display["err"].round(2)
-    return display.reindex(display["err"].abs().sort_values(ascending=False).index).to_dict("records")
 
 
 def _metric_cards(df: pd.DataFrame) -> html.Div:
@@ -169,60 +132,39 @@ def _selected_film(click_data: dict | None, df: pd.DataFrame) -> tuple[str | Non
     return name, f"Selected: {name} ({row['Year']}) — you rated {row['Rating']:.1f}, model predicted {row['pred']:.2f}"
 
 
-def _highlight_styles(name: str | None) -> list[dict]:
-    """Conditional styles: error coloring plus highlight for a selected film."""
-    from ..components import ERR_COLOR_STYLES
-
-    styles = list(ERR_COLOR_STYLES)
-    if name:
-        safe = name.replace('"', '\\"')
-        styles.append({
-            "if": {"filter_query": f'{{Name}} = "{safe}"'},
-            "backgroundColor": COLORS["primary_soft"],
-            "fontWeight": "600",
-        })
-    return styles
-
-
 @callback(
     Output("ov-metrics", "children"),
     Output("ov-scatter", "figure"),
     Output("ov-hist", "figure"),
     Output("ov-mae", "figure"),
-    Output("ov-table", "data"),
-    Output("ov-table", "style_data_conditional"),
     Output("ov-count", "children"),
-    Output("ov-selected", "children"),
     Input("ov-genre", "value"),
     Input("ov-lang", "value"),
     Input("ov-years", "value"),
     Input("ov-rating", "value"),
-    Input("ov-scatter", "clickData"),
 )
-def update_overview(genres, languages, years, ratings, click_data):
-    """Re-render all overview charts and the predictions table from the active filters."""
+def update_overview(genres, languages, years, ratings):
+    """Re-render fit charts from the active filters. Clicks do not redraw them."""
     films = data.get_films()
     df = data.filter_films(films, genres, languages, years, ratings)
-
     count_text = f"Showing {len(df)} of {len(films)} films"
-
     if df.empty:
         empty = empty_figure()
-        return _metric_cards(df), empty, empty, empty, [], _highlight_styles(None), count_text, ""
-
-    selected_name, selected_text = _selected_film(click_data, df)
-
+        return _metric_cards(df), empty, empty, empty, count_text
     return (
         _metric_cards(df),
         predicted_vs_actual_figure(df),
         error_histogram_figure(df),
         mae_by_rating_figure(df),
-        _prediction_records(df),
-        _highlight_styles(selected_name),
         count_text,
-        selected_text,
     )
 
 
-# Registered after layout is defined so dash.page_registry picks it up.
-dash.register_page(__name__, path="/", name="Overview", title="Film Recommendations — Overview", layout=layout)
+@callback(
+    Output("ov-selected", "children"),
+    Input("ov-scatter", "clickData"),
+)
+def update_overview_selection(click_data):
+    """Name the clicked point without rebuilding the charts."""
+    _name, selected_text = _selected_film(click_data, data.get_films())
+    return selected_text

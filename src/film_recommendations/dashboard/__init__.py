@@ -1,8 +1,8 @@
-"""Multi-page Dash dashboard for the film rating model.
+"""Single-page Dash dashboard for the film rating model.
 
 The public entry point is create_app, which takes the films-with-predictions
-DataFrame produced by the training pipeline and returns a ready-to-run Dash
-app with four pages: Overview (/), Films (/films), Model (/model) and About (/about).
+DataFrame produced by the training pipeline and returns one scrolling page:
+watch next, taste map, fit, library, and model.
 
 Cross-validated model benchmarks live in a separate comparison dashboard
 (scripts/compare.py → film_recommendations.comparison_dashboard.create_comparison_app).
@@ -14,7 +14,7 @@ importable individually for composing new dashboards:
 """
 
 import pandas as pd
-from dash import Dash, html, page_container
+from dash import Dash, html
 
 from . import data
 from .components import navbar
@@ -28,7 +28,7 @@ def create_app(
     selected_model: str | None = None,
     taste_films: pd.DataFrame | None = None,
 ) -> Dash:
-    """Create the multi-page dashboard app.
+    """Create the single-page dashboard app.
 
     Args:
         films_df (pd.DataFrame): Rated films with out-of-fold pred and err columns.
@@ -48,21 +48,20 @@ def create_app(
 
     app = Dash(
         __name__,
-        use_pages=True,
-        pages_folder="",
         title=title,
         external_stylesheets=[FONT_URL],
         suppress_callback_exceptions=True,
     )
 
-    # Imported after app creation so dash.register_page can attach to this app.
-    from .pages import about, films, model, overview, recommendations, taste_map  # noqa: F401
+    # Imported after the app exists so @callback binds to this instance.
+    from . import studio
+    from .pages import films, model, overview, recommendations, taste_map  # noqa: F401
 
     app.layout = html.Div(
         style={"fontFamily": FONT_FAMILY},
         children=[
             navbar(),
-            html.Main(page_container, className="page-container"),
+            html.Main(studio.layout(), className="page-container"),
         ],
     )
     return app

@@ -1,6 +1,5 @@
 """About page: methodology and pipeline documentation."""
 
-import dash
 from dash import html
 
 from ..components import card, page_header, section_title
@@ -108,7 +107,3 @@ def layout() -> html.Div:
             ),
         ]),
     ])
-
-
-# Registered after layout is defined so dash.page_registry picks it up.
-dash.register_page(__name__, path="/about", name="About", title="Film Recommendations — About", layout=layout)
