@@ -2,15 +2,39 @@
 
 from __future__ import annotations
 
-import dash
 import numpy as np
 import pandas as pd
 from dash import Input, Output, State, callback, callback_context, dcc, html
+from dash.exceptions import MissingCallbackContextException
 
 from ...discovery import discover_recommendations
+from ...film_picks import DEFAULT_PICK_COUNT, DEFAULT_PICK_THRESHOLD, high_pick_pool, sample_high_picks
 from .. import data
-from ..components import card, data_table, page_header
+from ..components import card, data_table, page_header, section_title
 from ..theme import COLORS
+
+PICK_COLUMNS = [
+    {"name": "Film", "id": "Name"},
+    {"name": "Year", "id": "Year"},
+    {"name": "Predicted", "id": "pred"},
+    {"name": "Genres", "id": "genres"},
+]
+
+
+def _format_picks(picks: pd.DataFrame) -> list[dict]:
+    rows: list[dict] = []
+    for _, row in picks.iterrows():
+        pred = pd.to_numeric(row.get("pred"), errors="coerce")
+        genres = str(row.get("genres", "") or "").replace("|", ", ")
+        year = pd.to_numeric(row.get("Year"), errors="coerce")
+        rows.append({
+            "Name": row["Name"],
+            "Year": int(year) if pd.notna(year) else "—",
+            "pred": f"{pred:.2f}" if pd.notna(pred) else "—",
+            "genres": genres[:80] + ("…" if len(genres) > 80 else ""),
+        })
+    return rows
+
 
 TABLE_COLUMNS = [
     {"name": "Film", "id": "Name"},
@@ -44,7 +68,7 @@ def _format_rows(recs: pd.DataFrame) -> list[dict]:
 def layout() -> html.Div:
     if not data.has_taste_space() or data.get_taste_embeddings() is None:
         return html.Div([
-            page_header("Discover", "Films to watch next, picked from TMDB space."),
+            page_header("Watch next", "Needs the taste-map universe and embeddings from ingest."),
             card([
                 html.P(
                     "Run ingest and train so the taste-map universe and embeddings exist, then reload the dashboard.",
@@ -59,7 +83,7 @@ def layout() -> html.Div:
             html.Div(
                 className="toolbar-item",
                 children=[
-                    html.Button("Shuffle picks", id="rec-refresh", n_clicks=0, className="nav-link"),
+                    html.Button("Shuffle picks", id="rec-refresh", n_clicks=0, className="btn"),
                 ],
             ),
             html.Div(
@@ -89,13 +113,26 @@ def layout() -> html.Div:
 
     return html.Div([
         page_header(
-            "Discover",
-            "Embedding-space picks outside your library. Random liked-film anchors and Gumbel noise "
-            "keep each shuffle feeling fresh.",
+            "Watch next",
+            "A random ten you have not seen, scored above 4, then neighbours of films you liked.",
         ),
+        section_title("Predicted over 4"),
+        html.Div(
+            className="toolbar",
+            children=[
+                html.Div(
+                    className="toolbar-item",
+                    children=[html.Button("Shuffle ten", id="pick-refresh", n_clicks=0, className="btn")],
+                ),
+                html.Div(className="toolbar-meta", children=[html.Span(id="pick-hint", className="filter-count")]),
+            ],
+        ),
+        dcc.Store(id="pick-seed"),
+        card([data_table("pick-table", PICK_COLUMNS, page_size=10, sortable=True)]),
+        section_title("Near films you liked"),
         toolbar,
         dcc.Store(id="rec-seed"),
-        card([data_table("rec-table", TABLE_COLUMNS, page_size=12, sortable=True)]),
+        card([data_table("rec-table", TABLE_COLUMNS, page_size=8, sortable=True)]),
     ])
 
 
@@ -142,4 +179,36 @@ def refresh_recommendations(n_clicks, n_films, temperature, stored_seed):
     return seed, _format_rows(recs), hint
 
 
-dash.register_page(__name__, path="/discover", name="Discover", title="Film Recommendations — Discover", layout=layout)
+@callback(
+    Output("pick-seed", "data"),
+    Output("pick-table", "data"),
+    Output("pick-hint", "children"),
+    Input("pick-refresh", "n_clicks"),
+    State("pick-seed", "data"),
+)
+def refresh_high_picks(n_clicks, stored_seed):
+    """New random draw from unseen films scored above 4."""
+    if not data.has_taste_space():
+        return stored_seed, [], ""
+
+    universe = data.get_taste_films()
+    pool = high_pick_pool(universe, DEFAULT_PICK_THRESHOLD)
+    if pool.empty:
+        return stored_seed, [], "No unseen films scored above 4 yet."
+
+    try:
+        triggered = callback_context.triggered_id
+    except MissingCallbackContextException:
+        triggered = None
+    seed = stored_seed
+    if triggered == "pick-refresh" or seed is None:
+        seed = int(np.random.default_rng().integers(0, 2**31 - 1))
+
+    picks = sample_high_picks(
+        universe,
+        n=DEFAULT_PICK_COUNT,
+        threshold=DEFAULT_PICK_THRESHOLD,
+        seed=int(seed),
+    )
+    hint = f"{len(picks)} of {len(pool)} unseen films predicted above 4 · seed {seed}"
+    return seed, _format_picks(picks), hint

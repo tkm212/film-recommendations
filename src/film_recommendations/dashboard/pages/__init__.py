@@ -1,1 +1,1 @@
-"""Dashboard pages, registered with dash.register_page on import."""
+"""Dashboard sections composed by studio into one page."""

@@ -83,14 +83,14 @@ def predicted_vs_actual_figure(eval_df: pd.DataFrame) -> go.Figure:
         template=PLOT_TEMPLATE,
         height=FIGURE_HEIGHT,
     )
-    fig.update_traces(marker={"size": 9, "opacity": 0.75, "line": {"width": 1, "color": "#ffffff"}})
+    fig.update_traces(marker={"size": 9, "opacity": 0.85, "line": {"width": 0.6, "color": "rgba(255,255,255,0.28)"}})
     fig.add_shape(
         type="line",
         x0=RATING_CLIP_MIN,
         y0=RATING_CLIP_MIN,
         x1=RATING_CLIP_MAX,
         y1=RATING_CLIP_MAX,
-        line={"dash": "dash", "color": COLORS["border"]},
+        line={"dash": "dash", "color": COLORS["text_secondary"]},
     )
     return fig
 
@@ -111,7 +111,7 @@ def error_histogram_figure(eval_df: pd.DataFrame, nbins: int = 25) -> go.Figure:
         template=PLOT_TEMPLATE,
         height=FIGURE_HEIGHT,
     )
-    fig.update_traces(marker={"line": {"width": 1, "color": "#ffffff"}})
+    fig.update_traces(marker={"line": {"width": 0, "color": "rgba(0,0,0,0)"}})
     return fig
 
 
@@ -401,7 +401,7 @@ def taste_map_figure(
             height=520,
             **color_args,
         )
-        fig.update_traces(marker={"size": 8, "opacity": 0.85, "line": {"width": 0.5, "color": "#ffffff"}})
+        fig.update_traces(marker={"size": 8, "opacity": 0.9, "line": {"width": 0.4, "color": "rgba(255,255,255,0.28)"}})
         fig.update_layout(
             title=f"Your library — {len(plot_df)} films ({title_suffix})",
             xaxis_title=labels[x_col],
@@ -424,14 +424,22 @@ def taste_map_figure(
         height=520,
         **color_args,
     )
-    fig.update_traces(marker={"size": 5, "opacity": 0.88, "line": {"width": 0.5, "color": "#ffffff"}})
+    fig.update_traces(marker={"size": 5, "opacity": 0.92, "line": {"width": 0.4, "color": "rgba(255,255,255,0.28)"}})
+    scene_axis = {
+        "backgroundcolor": "#10131c",
+        "gridcolor": "rgba(255,255,255,0.08)",
+        "zerolinecolor": "rgba(232,184,109,0.35)",
+        "showbackground": True,
+        "color": COLORS["text_secondary"],
+    }
     fig.update_layout(
         title=f"Your library — {len(plot_df)} films ({title_suffix})",
         uirevision=uirevision or "taste-map",
         scene={
-            "xaxis_title": labels[x_col],
-            "yaxis_title": labels[y_col],
-            "zaxis_title": labels[z_col],
+            "bgcolor": "rgba(0,0,0,0)",
+            "xaxis": {**scene_axis, "title": {"text": labels[x_col], "font": {"color": COLORS["text"]}}},
+            "yaxis": {**scene_axis, "title": {"text": labels[y_col], "font": {"color": COLORS["text"]}}},
+            "zaxis": {**scene_axis, "title": {"text": labels[z_col], "font": {"color": COLORS["text"]}}},
         },
     )
     return fig
