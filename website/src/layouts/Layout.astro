@@ -1,0 +1,28 @@
+---
+import '../styles/global.css';
+import { archive, href } from '../lib/archive.mjs';
+const { title = 'The Screening Room', description = 'A personal cinema archive.' } = Astro.props;
+const tabs = [['Home',''], ['Library','library/'], ['Taste Atlas','atlas/'], ['Discover','discover/'], ['Profile','profile/']];
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="description" content={description} />
+<title>{title} | The Screening Room</title>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="wordmark" href={href('')}><span class="mark">◉</span> The Screening Room<span class="wordmark-dot">.</span></a>
+  <nav aria-label="Main navigation">{tabs.map(([label,path]) => <a href={href(path)} aria-current={Astro.url.pathname === href(path) ? 'page' : undefined}>{label}</a>)}</nav>
+</header>
+{archive.mode === 'demo' && <div class="demo-banner">DEMO ARCHIVE <span>•</span> Example viewing history, ratings, and taste data — not your own.</div>}
+<main id="main" tabindex="-1"><slot /></main>
+<footer class="footer">
+  <div><a class="wordmark" href={href('')}>The Screening Room.</a><p>A personal archive of cinema.</p></div>
+  <div><a href={href('about/')}>About & data</a><p>Snapshot: {archive.asOf}</p></div>
+</footer>
+</body>
+</html>

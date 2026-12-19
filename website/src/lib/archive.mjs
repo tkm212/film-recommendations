@@ -1,0 +1,14 @@
+import demo from '../data/archive.json';
+const local = import.meta.glob('../data/archive.local.json', { eager: true, import: 'default' });
+export const archive = local['../data/archive.local.json'] || demo;
+export const films = archive.films;
+export const base = import.meta.env.BASE_URL;
+export const href = path => `${base}${path.replace(/^\//, '')}`;
+export const filmHref = film => href(`film/${film.id}/`);
+export const latest = film => [...film.viewings].sort().at(-1) || '';
+export const compareRecent = (a,b) => latest(b).localeCompare(latest(a));
+export const ratings = films.filter(f => Number.isFinite(f.rating));
+export const mean = ratings.length ? (ratings.reduce((acc,f)=>acc+f.rating,0)/ratings.length).toFixed(2) : '—';
+export const distinct = key => [...new Set(films.flatMap(f => f[key] || []))].sort();
+export const neighbours = film => film.taste ? films.filter(f => f.id !== film.id && f.taste).sort((a,b) => Math.hypot(a.taste.x-film.taste.x,a.taste.y-film.taste.y)-Math.hypot(b.taste.x-film.taste.x,b.taste.y-film.taste.y)).slice(0,4) : [];
+export const displayDate = iso => iso ? new Intl.DateTimeFormat('en-GB', { dateStyle:'medium', timeZone:'UTC' }).format(new Date(iso)) : 'Not logged';

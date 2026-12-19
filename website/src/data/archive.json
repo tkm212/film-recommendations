@@ -1,0 +1,696 @@
+{
+  "schemaVersion": 1,
+  "mode": "demo",
+  "asOf": "2026-12-01",
+  "films": [
+    {
+      "id": "film-1e0960e9f964b6be",
+      "title": "Paris, Texas",
+      "year": 1984,
+      "director": "Wim Wenders",
+      "language": "English",
+      "countries": [
+        "US"
+      ],
+      "runtime": 145,
+      "genres": [
+        "Drama"
+      ],
+      "synopsis": "A journey through memory and loss.",
+      "rating": 5,
+      "viewings": [
+        "2026-01-01",
+        "2024-06-12"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.285,
+        "y": 0.71,
+        "cluster": "Desert light"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-05f1d96bebbceaa5",
+      "title": "In the Mood for Love",
+      "year": 2000,
+      "director": "Wong Kar-wai",
+      "language": "Cantonese",
+      "countries": [
+        "HK"
+      ],
+      "runtime": 98,
+      "genres": [
+        "Romance",
+        "Drama"
+      ],
+      "synopsis": "Longing and unspoken intimacy in Hong Kong.",
+      "rating": 5,
+      "viewings": [
+        "2026-02-08",
+        "2024-06-12"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.2662,
+        "y": 0.3093,
+        "cluster": "Intimate worlds"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-e22eee96b34d94d8",
+      "title": "Aftersun",
+      "year": 2022,
+      "director": "Charlotte Wells",
+      "language": "English",
+      "countries": [
+        "GB"
+      ],
+      "runtime": 102,
+      "genres": [
+        "Drama"
+      ],
+      "synopsis": "A daughter revisits memories of a childhood holiday.",
+      "rating": 4.5,
+      "viewings": [
+        "2026-03-15"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.328,
+        "y": 0.1693,
+        "cluster": "Intimate worlds"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-78b7586883f60d35",
+      "title": "Stalker",
+      "year": 1979,
+      "director": "Andrei Tarkovsky",
+      "language": "Russian",
+      "countries": [
+        "SU"
+      ],
+      "runtime": 162,
+      "genres": [
+        "Science Fiction",
+        "Drama"
+      ],
+      "synopsis": "A guide leads two travellers into a mysterious zone.",
+      "rating": 5,
+      "viewings": [
+        "2026-04-22",
+        "2024-06-12"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.7963,
+        "y": 0.3265,
+        "cluster": "Other realities"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-6fa1d274725bd9cc",
+      "title": "Yi Yi",
+      "year": 2000,
+      "director": "Edward Yang",
+      "language": "Mandarin",
+      "countries": [
+        "TW"
+      ],
+      "runtime": 173,
+      "genres": [
+        "Drama"
+      ],
+      "synopsis": "A family navigates everyday life in Taipei.",
+      "rating": 4.5,
+      "viewings": [
+        "2026-05-02"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.1949,
+        "y": 0.2379,
+        "cluster": "Intimate worlds"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-c98a3b5f83613f7c",
+      "title": "Memories of Murder",
+      "year": 2003,
+      "director": "Bong Joon-ho",
+      "language": "Korean",
+      "countries": [
+        "KR"
+      ],
+      "runtime": 132,
+      "genres": [
+        "Crime",
+        "Thriller"
+      ],
+      "synopsis": "Detectives investigate a series of unsolved crimes.",
+      "rating": 4.5,
+      "viewings": [
+        "2026-06-09"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.8064,
+        "y": 0.7005,
+        "cluster": "Dark investigations"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-f9109ada59a8d9c7",
+      "title": "The Conversation",
+      "year": 1974,
+      "director": "Francis Ford Coppola",
+      "language": "English",
+      "countries": [
+        "US"
+      ],
+      "runtime": 113,
+      "genres": [
+        "Thriller",
+        "Drama"
+      ],
+      "synopsis": "A surveillance expert confronts his conscience.",
+      "rating": 4,
+      "viewings": [
+        "2026-07-16"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.7411,
+        "y": 0.8005,
+        "cluster": "Dark investigations"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-1e97fa86a803fb6d",
+      "title": "The Red Shoes",
+      "year": 1948,
+      "director": "Michael Powell & Emeric Pressburger",
+      "language": "English",
+      "countries": [
+        "GB"
+      ],
+      "runtime": 135,
+      "genres": [
+        "Drama",
+        "Romance"
+      ],
+      "synopsis": "A ballerina is torn between art and love.",
+      "rating": 4.5,
+      "viewings": [
+        "2026-08-23"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.2781,
+        "y": 0.1792,
+        "cluster": "Intimate worlds"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-c04d3e22e0941ed2",
+      "title": "Perfect Days",
+      "year": 2023,
+      "director": "Wim Wenders",
+      "language": "Japanese",
+      "countries": [
+        "JP"
+      ],
+      "runtime": 124,
+      "genres": [
+        "Drama"
+      ],
+      "synopsis": "Ordinary routines reveal the quiet texture of life.",
+      "rating": 4.5,
+      "viewings": [
+        "2026-09-03"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.3324,
+        "y": 0.7474,
+        "cluster": "Desert light"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-6e6578ccd0e6686c",
+      "title": "Burning",
+      "year": 2018,
+      "director": "Lee Chang-dong",
+      "language": "Korean",
+      "countries": [
+        "KR"
+      ],
+      "runtime": 148,
+      "genres": [
+        "Mystery",
+        "Drama"
+      ],
+      "synopsis": "An encounter unsettles a young man's life.",
+      "rating": 4,
+      "viewings": [
+        "2026-10-10"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.6426,
+        "y": 0.7785,
+        "cluster": "Dark investigations"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-794eb8bd01fb5d0d",
+      "title": "Persona",
+      "year": 1966,
+      "director": "Ingmar Bergman",
+      "language": "Swedish",
+      "countries": [
+        "SE"
+      ],
+      "runtime": 83,
+      "genres": [
+        "Drama",
+        "Mystery"
+      ],
+      "synopsis": "Two women confront the instability of identity.",
+      "rating": 4.5,
+      "viewings": [
+        "2026-11-17"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.7533,
+        "y": 0.1902,
+        "cluster": "Other realities"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-9d3befa975c787cd",
+      "title": "The Apartment",
+      "year": 1960,
+      "director": "Billy Wilder",
+      "language": "English",
+      "countries": [
+        "US"
+      ],
+      "runtime": 125,
+      "genres": [
+        "Comedy",
+        "Romance"
+      ],
+      "synopsis": "An office clerk lends his apartment to executives.",
+      "rating": 4,
+      "viewings": [
+        "2026-01-24"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.3419,
+        "y": 0.3297,
+        "cluster": "Intimate worlds"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-3d16d30dd82831b0",
+      "title": "A Brighter Summer Day",
+      "year": 1991,
+      "director": "Edward Yang",
+      "language": "Mandarin",
+      "countries": [
+        "TW"
+      ],
+      "runtime": 237,
+      "genres": [
+        "Drama",
+        "Crime"
+      ],
+      "synopsis": "Youth and violence unfold against a changing Taipei.",
+      "rating": 5,
+      "viewings": [
+        "2026-02-04"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.6813,
+        "y": 0.6844,
+        "cluster": "Dark investigations"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-be1bebca870f7b2a",
+      "title": "Cleo from 5 to 7",
+      "year": 1962,
+      "director": "Agn\u00e8s Varda",
+      "language": "French",
+      "countries": [
+        "FR"
+      ],
+      "runtime": 90,
+      "genres": [
+        "Drama"
+      ],
+      "synopsis": "A singer waits for medical results in Paris.",
+      "rating": 4,
+      "viewings": [
+        "2026-03-11"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.3365,
+        "y": 0.6866,
+        "cluster": "Desert light"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-87137d0f7b09b1d2",
+      "title": "Tokyo Story",
+      "year": 1953,
+      "director": "Yasujir\u014d Ozu",
+      "language": "Japanese",
+      "countries": [
+        "JP"
+      ],
+      "runtime": 136,
+      "genres": [
+        "Drama"
+      ],
+      "synopsis": "An ageing couple visits their children in Tokyo.",
+      "rating": 4.5,
+      "viewings": [
+        "2026-04-18"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.247,
+        "y": 0.3639,
+        "cluster": "Intimate worlds"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-0b01fb53ca1c51c7",
+      "title": "Moonlight",
+      "year": 2016,
+      "director": "Barry Jenkins",
+      "language": "English",
+      "countries": [
+        "US"
+      ],
+      "runtime": 111,
+      "genres": [
+        "Drama"
+      ],
+      "synopsis": "A young man comes of age across three chapters.",
+      "rating": 4.5,
+      "viewings": [
+        "2026-05-25"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.3129,
+        "y": 0.2055,
+        "cluster": "Intimate worlds"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-8c5e19e9271183bd",
+      "title": "Solaris",
+      "year": 1972,
+      "director": "Andrei Tarkovsky",
+      "language": "Russian",
+      "countries": [
+        "SU"
+      ],
+      "runtime": 167,
+      "genres": [
+        "Science Fiction",
+        "Drama"
+      ],
+      "synopsis": "A psychologist investigates a strange space station.",
+      "rating": null,
+      "viewings": [
+        "2026-06-05"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.7858,
+        "y": 0.287,
+        "cluster": "Other realities"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-e6d062f58cbc5323",
+      "title": "The Double Life of V\u00e9ronique",
+      "year": 1991,
+      "director": "Krzysztof Kie\u015blowski",
+      "language": "French",
+      "countries": [
+        "FR"
+      ],
+      "runtime": 98,
+      "genres": [
+        "Fantasy",
+        "Drama"
+      ],
+      "synopsis": "Two women share a mysterious connection.",
+      "rating": null,
+      "viewings": [
+        "2026-07-12"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.6391,
+        "y": 0.2438,
+        "cluster": "Other realities"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-db224074ca324484",
+      "title": "Beau Travail",
+      "year": 1999,
+      "director": "Claire Denis",
+      "language": "French",
+      "countries": [
+        "FR"
+      ],
+      "runtime": 92,
+      "genres": [
+        "Drama"
+      ],
+      "synopsis": "A legionnaire recalls his time in Djibouti.",
+      "rating": 4,
+      "viewings": [
+        "2026-08-19"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.3073,
+        "y": 0.6331,
+        "cluster": "Desert light"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-77809b2cda665cec",
+      "title": "High and Low",
+      "year": 1963,
+      "director": "Akira Kurosawa",
+      "language": "Japanese",
+      "countries": [
+        "JP"
+      ],
+      "runtime": 143,
+      "genres": [
+        "Crime",
+        "Thriller"
+      ],
+      "synopsis": "An industrialist faces a moral crisis.",
+      "rating": 5,
+      "viewings": [
+        "2026-09-26"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.7541,
+        "y": 0.8569,
+        "cluster": "Dark investigations"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-590fdcca32e1be26",
+      "title": "Wings of Desire",
+      "year": 1987,
+      "director": "Wim Wenders",
+      "language": "German",
+      "countries": [
+        "DE"
+      ],
+      "runtime": 128,
+      "genres": [
+        "Fantasy",
+        "Drama"
+      ],
+      "synopsis": "An angel observes the lives of Berliners.",
+      "rating": 4.5,
+      "viewings": [
+        "2026-10-06"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.1948,
+        "y": 0.6678,
+        "cluster": "Desert light"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-96ad70edaa1a96cd",
+      "title": "A Separation",
+      "year": 2011,
+      "director": "Asghar Farhadi",
+      "language": "Persian",
+      "countries": [
+        "IR"
+      ],
+      "runtime": 123,
+      "genres": [
+        "Drama"
+      ],
+      "synopsis": "A family's dilemma becomes a moral and legal tangle.",
+      "rating": 4.5,
+      "viewings": [
+        "2026-11-13"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.3923,
+        "y": 0.2697,
+        "cluster": "Intimate worlds"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-7d405ec6f756bf8c",
+      "title": "The Handmaiden",
+      "year": 2016,
+      "director": "Park Chan-wook",
+      "language": "Korean",
+      "countries": [
+        "KR"
+      ],
+      "runtime": 145,
+      "genres": [
+        "Thriller",
+        "Romance"
+      ],
+      "synopsis": "Deception and desire complicate an elaborate scheme.",
+      "rating": 4,
+      "viewings": [
+        "2026-01-20"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.6853,
+        "y": 0.782,
+        "cluster": "Dark investigations"
+      },
+      "prediction": null
+    },
+    {
+      "id": "film-0f574533cacfa579",
+      "title": "Portrait of a Lady on Fire",
+      "year": 2019,
+      "director": "C\u00e9line Sciamma",
+      "language": "French",
+      "countries": [
+        "FR"
+      ],
+      "runtime": 122,
+      "genres": [
+        "Romance",
+        "Drama"
+      ],
+      "synopsis": "A painter and her subject form a connection.",
+      "rating": 5,
+      "viewings": [
+        "2026-02-27"
+      ],
+      "posterPath": null,
+      "letterboxdUrl": null,
+      "taste": {
+        "x": 0.3439,
+        "y": 0.1537,
+        "cluster": "Intimate worlds"
+      },
+      "prediction": null
+    }
+  ],
+  "recommendations": [
+    {
+      "title": "The Spirit of the Beehive",
+      "year": 1973,
+      "director": "V\u00edctor Erice",
+      "score": 4.7,
+      "reason": "Quiet observation and childhood memory."
+    },
+    {
+      "title": "Drive My Car",
+      "year": 2021,
+      "director": "Ry\u016bsuke Hamaguchi",
+      "score": 4.6,
+      "reason": "Intimate character studies and unspoken grief."
+    },
+    {
+      "title": "Cure",
+      "year": 1997,
+      "director": "Kiyoshi Kurosawa",
+      "score": 4.5,
+      "reason": "Psychological mystery and atmospheric tension."
+    }
+  ]
+}
