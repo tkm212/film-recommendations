@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { archive } from '../lib/archive.mjs';
+---
+<Layout title="About">
+<div class="container page prose"><p class="kicker">The methodology</p><h1>About the archive<span class="accent">.</span></h1><p class="lede">A personal cinema journal and a companion to the film-recommendations research project.</p>
+<h2>Data and transparency</h2><p>Snapshot: {archive.asOf}. Data schema: {archive.schemaVersion}. {archive.mode==='demo'?'The example films have synthetic ratings, viewing dates, taste coordinates, and recommendations. They are not evidence of the owner’s taste.':'This snapshot contains only explicitly exported public fields.'}</p>
+<h2>How the Taste Atlas works</h2><p>The demo uses manually defined illustrative coordinates. Future exports will use the existing Python embedding and projection pipeline, with verified film IDs. Neighbours shown here are distances in the displayed map and should not be treated as high-dimensional semantic similarity.</p>
+<h2>Credits</h2><p>The original Python research project uses Letterboxd data and The Movie Database (TMDB) for metadata. The demo uses original typographic title cards in place of third-party poster artwork. Where a personal snapshot provides TMDB poster paths, they are loaded from the TMDB image CDN.</p>
+<p>This product uses the TMDB API but is not endorsed or certified by TMDB. See <a href="https://www.themoviedb.org/">The Movie Database</a>. Before publishing a personal snapshot with TMDB artwork, add the approved attribution logo.</p>
+<p><a href="https://github.com/tkm212/film-recommendations">View the source and research project ↗</a></p></div>
+</Layout>

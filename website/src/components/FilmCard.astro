@@ -1,0 +1,18 @@
+---
+import { filmHref } from '../lib/archive.mjs';
+const { film } = Astro.props;
+const palettes = ['#6e342a','#57695a','#4d4f78','#9d773e','#365762','#784750','#4d5f77'];
+const seed = Array.from(film.title).reduce((n,c)=>n+c.charCodeAt(0),0);
+const design = seed%palettes.length;
+const poster = film.posterPath ? `https://image.tmdb.org/t/p/w342${film.posterPath}` : null;
+---
+<a class="film-card" href={filmHref(film)} aria-label={`${film.title} (${film.year || 'unknown year'})`} data-film-card>
+  <div class="poster" style={`--poster-ink:${palettes[design]};--poster-angle:${(seed%120)+30}deg`}>
+    <div class="poster-art" aria-hidden="true"><span class="orb"></span><span class="beam"></span></div>
+    {poster && <img src={poster} alt="" width="342" height="513" loading="lazy" decoding="async" />}
+    <div class="poster-typography"><small>{film.director || 'CINEMA ARCHIVE'}</small><strong>{film.title}</strong><small>{film.year || '—'}</small></div>
+    {film.rating != null && <span class="poster-rating">★ {film.rating.toFixed(1)}</span>}
+  </div>
+  <div class="film-name">{film.title}</div>
+  <div class="film-meta">{film.year || '—'} {film.director && <span>· {film.director}</span>}</div>
+</a>

@@ -1,0 +1,13 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { films, ratings, mean, distinct, href } from '../lib/archive.mjs';
+const count=key=>Object.entries(films.reduce((acc,f)=>{ for(const value of new Set([f[key]].flat().filter(Boolean))) acc[value]=(acc[value]||0)+1;return acc;},{})).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+const genres=count('genres'), directors=count('director'), languages=count('language');
+const ratingsHist=[.5,1,1.5,2,2.5,3,3.5,4,4.5,5].map(r=>[r,ratings.filter(f=>f.rating===r).length]);
+---
+<Layout title="Taste profile">
+<div class="container page"><p class="kicker">A cinematic fingerprint</p><h1>My taste<span class="accent">.</span></h1><p class="lede">Patterns in the films recorded in the archive. Viewing frequency is not the same as preference.</p>
+<section class="stats"><div><span>Films</span><strong>{films.length}</strong></div><div><span>Rated</span><strong>{ratings.length}</strong></div><div><span>Mean rating</span><strong>{mean}</strong></div><div><span>Languages</span><strong>{distinct('language').length}</strong></div></section>
+<div class="profile-grid">{[{title:'Genres explored',data:genres},{title:'Most-watched directors',data:directors},{title:'Original languages',data:languages},{title:'Rating distribution',data:ratingsHist}].map(({title,data})=><section class="chart-card"><h2>{title}</h2>{data.slice(0,10).map(([label,n])=><div class="bar-row"><span>{label}</span><div role="presentation"><i style={`width:${100*n/Math.max(1,...data.map(d=>d[1]))}%`}></i></div><b>{n}</b></div>)}</section>)}</div>
+<a href={href('atlas/')} class="button primary">Explore the Taste Atlas ↗</a></div>
+</Layout>

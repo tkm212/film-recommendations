@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { archive, films, filmHref } from '../lib/archive.mjs';
+const points=films.filter(f=>f.taste).map(f=>({id:f.id,title:f.title,year:f.year,rating:f.rating, ...f.taste,url:filmHref(f)}));
+const clusters=[...new Set(points.map(p=>p.cluster))];
+---
+<Layout title="Taste Atlas">
+  <div class="container page">
+    <p class="kicker">The cinematic landscape</p><h1>Taste Atlas<span class="accent">.</span></h1>
+    <p class="lede">Explore films as neighbourhoods of shared themes. Select a point to see the film and its connections.</p>
+    {archive.mode==='demo'&&<p class="notice">These coordinates and neighbourhoods are illustrative, not calculated from your film embeddings.</p>}
+    {points.length>0?<div class="atlas-layout">
+      <section class="atlas-panel"><div class="atlas-toolbar"><label>Colour by<select id="colour"><option value="cluster">Neighbourhood</option><option value="rating">Personal rating</option></select></label><label>Neighbourhood<select id="cluster"><option value="">All</option>{clusters.map(c=><option>{c}</option>)}</select></label><button class="button secondary" id="clear-selection">Reset</button></div>
+        <div class="atlas-plot" aria-label="Film taste map">
+          <div class="plot-grid"></div>
+          {points.map(p=><button class="map-dot" data-id={p.id} data-cluster={p.cluster} data-rating={p.rating??''} aria-label={`${p.title}, ${p.cluster}`} style={`left:${p.x*100}%;top:${p.y*100}%;--point:${['#e0af75','#86b6a9','#bda0d6','#e58c94','#709bc5'][clusters.indexOf(p.cluster)%5]}`} title={p.title}><span>{p.title}</span></button>)}
+        </div>
+        <div class="legend" id="legend">{clusters.map((c,i)=><span><i style={`--dot:${['#e0af75','#86b6a9','#bda0d6','#e58c94','#709bc5'][i%5]}`}></i>{c}</span>)}</div>
+        <details class="atlas-list"><summary>Browse map films as a list</summary><ul>{points.map(p=><li><a href={p.url}>{p.title}</a> · {p.cluster}</li>)}</ul></details>
+      </section>
+      <aside class="atlas-aside" aria-live="polite"><p class="kicker">Selected film</p><h2 id="map-title">Choose a film</h2><p id="map-meta" class="muted">Select any point on the map.</p><a id="map-link" class="button primary" hidden>Film details ↗</a><h3>Nearby on the map</h3><ul id="map-neighbours" class="related-list"></ul></aside>
+    </div>:<p class="empty">No taste coordinates have been exported. The library is available while the taste pipeline is being prepared.</p>}
+    <script type="application/json" id="points" set:html={JSON.stringify(points).replace(/</g,'\\u003c')}/>
+  </div>
+</Layout>
+<script>
+  const points=JSON.parse(document.getElementById('points').textContent);
+  if(points.length){
+  const buttons=[...document.querySelectorAll('.map-dot')];
+  const cluster=document.getElementById('cluster'), colour=document.getElementById('colour');
+  const mapTitle=document.getElementById('map-title'), mapMeta=document.getElementById('map-meta'), mapLink=document.getElementById('map-link'), list=document.getElementById('map-neighbours');
+  function choose(id){
+    const point=points.find(p=>p.id===id);
+    buttons.forEach(b=>{b.classList.toggle('selected',b.dataset.id===id);b.setAttribute('aria-pressed',String(b.dataset.id===id));});
+    list.replaceChildren();
+    if(!point){mapTitle.textContent='Choose a film';mapMeta.textContent='Select any point on the map.';mapLink.hidden=true;return;}
+    mapTitle.textContent=point.title;
+    mapMeta.textContent=`${point.year||'—'} · ${point.cluster} · ${point.rating==null?'Unrated':point.rating.toFixed(1)+' ★'}`;
+    mapLink.href=point.url; mapLink.hidden=false;
+    points.filter(p=>p.id!==point.id).sort((a,b)=>Math.hypot(a.x-point.x,a.y-point.y)-Math.hypot(b.x-point.x,b.y-point.y)).slice(0,5).forEach(p=>{const li=document.createElement('li'),a=document.createElement('a');a.href=p.url;a.textContent=p.title;li.append(a);list.append(li);});
+  }
+  function filter(){buttons.forEach(b=>{b.hidden=Boolean(cluster.value&&b.dataset.cluster!==cluster.value)});choose(null);}
+  buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.id)));
+  cluster.addEventListener('change',filter);
+  colour.addEventListener('change',()=>{document.querySelector('.atlas-plot').classList.toggle('by-rating',colour.value==='rating');document.getElementById('legend').hidden=colour.value==='rating';buttons.forEach(b=>b.style.setProperty('--score',b.dataset.rating===''?'#777':Number(b.dataset.rating)>=4.5?'#e3ac75':'#7fa7a4'));});
+  document.getElementById('clear-selection').addEventListener('click',()=>{cluster.value='';colour.value='cluster';colour.dispatchEvent(new Event('change'));filter();});
+  choose(new URLSearchParams(location.search).get('film')); }
+</script>

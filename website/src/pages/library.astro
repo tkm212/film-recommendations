@@ -1,0 +1,50 @@
+---
+import Layout from '../layouts/Layout.astro';
+import FilmCard from '../components/FilmCard.astro';
+import { films, distinct, latest } from '../lib/archive.mjs';
+const decades = [...new Set(films.filter(f=>f.year).map(f=>Math.floor(f.year/10)*10))].sort();
+---
+<Layout title="Library">
+  <div class="container page">
+    <p class="kicker">The collection</p><h1>Film library<span class="accent">.</span></h1><p class="lede">Every film in the archive. Find something by title, genre, language, or decade.</p>
+    <div class="filters" aria-label="Library filters">
+      <label class="search-label">Search<input id="search" type="search" placeholder="Film or director" autocomplete="off"/></label>
+      <label>Genre<select id="genre"><option value="">All genres</option>{distinct('genres').map(g=><option>{g}</option>)}</select></label>
+      <label>Language<select id="language"><option value="">All languages</option>{distinct('language').map(g=><option>{g}</option>)}</select></label>
+      <label>Decade<select id="decade"><option value="">All decades</option>{decades.map(d=><option value={d}>{d}s</option>)}</select></label>
+      <label>Rating<select id="rating"><option value="">All ratings</option><option value="4">4+ stars</option><option value="5">5 stars</option><option value="unrated">Unrated</option></select></label>
+      <label>Sort<select id="sort"><option value="recent">Recently watched</option><option value="rating">Highest rated</option><option value="title">Title A–Z</option><option value="year">Release year</option></select></label>
+      <button id="reset" class="button secondary" type="button">Clear</button>
+    </div>
+    <p id="result-count" class="result-count" aria-live="polite">{films.length} films</p>
+    <div class="poster-grid library-grid" id="library-grid">
+      {films.map(film=><div class="library-item" data-title={film.title} data-director={film.director || ''} data-genres={JSON.stringify(film.genres)} data-language={film.language || ''} data-year={film.year || ''} data-rating={film.rating ?? ''} data-date={latest(film)}><FilmCard film={film}/></div>)}
+    </div>
+    <p id="empty" class="empty" hidden>No films match these filters. Try a different search.</p>
+  </div>
+</Layout>
+<script>
+  import { filterAndSort, readFilters } from '../lib/library.mjs';
+  const names = ['search','genre','language','decade','rating','sort'];
+  const elements = Object.fromEntries(names.map(name=>[name,document.getElementById(name)]));
+  const grid = document.getElementById('library-grid');
+  const entries = Array.from(grid.children).map(element=>({element,...element.dataset,genres:JSON.parse(element.dataset.genres)}));
+  function render(updateUrl=true) {
+    const filters = Object.fromEntries(names.map(name=>[name,elements[name].value]));
+    const matches = filterAndSort(entries,filters);
+    const shown = new Set(matches);
+    entries.forEach(entry=>entry.element.hidden=!shown.has(entry));
+    matches.forEach(entry=>grid.append(entry.element));
+    document.getElementById('result-count').textContent = `${matches.length} of ${entries.length} films`;
+    document.getElementById('empty').hidden=matches.length>0;
+    if(updateUrl) {
+      const params=new URLSearchParams();
+      for(const [name,value] of Object.entries(filters)) if(value && !(name==='sort' && value==='recent')) params.set(name,value);
+      history.replaceState(null,'',location.pathname+(params.size?'?'+params:''));
+    }
+  }
+  const initial=readFilters(location.search);
+  names.forEach(name=>{ if(initial[name]) elements[name].value=initial[name]; elements[name].addEventListener(name==='search'?'input':'change',()=>render()); });
+  document.getElementById('reset').addEventListener('click',()=>{names.forEach(n=>elements[n].value=n==='sort'?'recent':'');render();});
+  render(false);
+</script>
