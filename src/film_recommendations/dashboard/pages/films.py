@@ -1,6 +1,5 @@
 """Films explorer page: searchable table with posters and a detail panel."""
 
-import dash
 import pandas as pd
 from dash import Input, Output, State, callback, dcc, html
 from dash.development.base_component import Component
@@ -57,8 +56,8 @@ def layout() -> html.Div:
     return html.Div([
         toolbar,
         page_header(
-            "Film explorer",
-            f"All {len(films)} rated films with out-of-fold predictions. Click a row to see details.",
+            "Library",
+            f"{len(films)} rated films. Search a title or a person, then click a row.",
         ),
         html.Div(
             className="explorer-grid",
@@ -132,4 +131,3 @@ def update_detail(active_cell, viewport_rows):
 
 
 # Registered after layout is defined so dash.page_registry picks it up.
-dash.register_page(__name__, path="/films", name="Films", title="Film Recommendations — Films", layout=layout)
