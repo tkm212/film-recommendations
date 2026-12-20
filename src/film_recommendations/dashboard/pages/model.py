@@ -1,6 +1,5 @@
 """Feature importance for the saved rating model."""
 
-import dash
 import pandas as pd
 from dash import Input, Output, callback, dcc, html
 
@@ -30,8 +29,7 @@ def layout() -> html.Div:
     sections: list = [
         page_header(
             "Feature importance",
-            f"Coefficient and permutation analysis for the {model_label} pipeline "
-            "(linear Ridge models only). Run scripts/compare.py to view the CV benchmark.",
+            f"What {model_label} uses. Ridge models show coefficients; other models leave this section empty.",
         ),
     ]
 
@@ -101,6 +99,3 @@ def update_feature_views(group: str):
     table_df["coefficient"] = table_df["coefficient"].round(4)
     table_df["abs_coefficient"] = table_df["abs_coefficient"].round(4)
     return top_coefficients_figure(coef_df, group=None if group == "all" else group), table_df.to_dict("records")
-
-
-dash.register_page(__name__, path="/model", name="Model", title="Film Recommendations — Model", layout=layout)

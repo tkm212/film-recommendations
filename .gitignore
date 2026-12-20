@@ -227,3 +227,13 @@ tmbd_cache.*
 *.json
 
 tmdb_cache/
+
+# LaTeX intermediates (keep .tex, .bib, and the compiled .pdf)
+*.aux
+*.bbl
+*.blg
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls

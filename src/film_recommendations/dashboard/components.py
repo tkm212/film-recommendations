@@ -6,11 +6,11 @@ from dash.development.base_component import Component
 from .theme import COLORS
 
 NAV_LINKS = [
-    ("Overview", "/"),
-    ("Films", "/films"),
-    ("Taste map", "/taste"),
-    ("Model", "/model"),
-    ("About", "/about"),
+    ("Watch next", "#next"),
+    ("Taste", "#taste"),
+    ("Fit", "#fit"),
+    ("Library", "#library"),
+    ("Model", "#model"),
 ]
 
 
@@ -29,20 +29,21 @@ def navbar() -> html.Header:
             ),
             html.Nav(
                 className="nav-links",
-                children=[dcc.Link(name, href=path, className="nav-link") for name, path in NAV_LINKS],
+                children=[html.A(name, href=href, className="nav-link") for name, href in NAV_LINKS],
             ),
         ],
     )
 
 
-def card(children: list, **style_overrides: str) -> html.Div:
-    """White elevated card container.
+def card(children: list, *, class_name: str = "card", **style_overrides: str) -> html.Div:
+    """Elevated surface card.
 
     Args:
         children (list): Card contents.
+        class_name (str): CSS class (e.g. ``card universe-panel``).
         **style_overrides (str): Extra CSS properties merged into the style.
     """
-    return html.Div(children=children, className="card", style=style_overrides or None)
+    return html.Div(children=children, className=class_name, style=style_overrides or None)
 
 
 def page_header(title: str, subtitle: str = "") -> html.Div:
