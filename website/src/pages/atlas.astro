@@ -8,10 +8,10 @@ const clusters=[...new Set(points.map(p=>p.cluster))];
   <div class="container page">
     <p class="kicker">The cinematic landscape</p><h1>Taste Atlas<span class="accent">.</span></h1>
     <p class="lede">Explore films as neighbourhoods of shared themes. Select a point to see the film and its connections.</p>
-    {archive.mode==='demo'&&<p class="notice">These coordinates and neighbourhoods are illustrative, not calculated from your film embeddings.</p>}
+    {archive.mode==='demo'?<p class="notice">These coordinates and neighbourhoods are illustrative, not calculated from your film embeddings.</p>:<p class="notice">Positions come from the saved taste-map projection. Neighbourhoods are each film’s primary genre.</p>}
     {points.length>0?<div class="atlas-layout">
       <section class="atlas-panel"><div class="atlas-toolbar"><label>Colour by<select id="colour"><option value="cluster">Neighbourhood</option><option value="rating">Personal rating</option></select></label><label>Neighbourhood<select id="cluster"><option value="">All</option>{clusters.map(c=><option>{c}</option>)}</select></label><button class="button secondary" id="clear-selection">Reset</button></div>
-        <div class="atlas-plot" aria-label="Film taste map">
+        <div class={`atlas-plot${points.length>80?' dense':''}`} aria-label="Film taste map">
           <div class="plot-grid"></div>
           {points.map(p=><button class="map-dot" data-id={p.id} data-cluster={p.cluster} data-rating={p.rating??''} aria-label={`${p.title}, ${p.cluster}`} style={`left:${p.x*100}%;top:${p.y*100}%;--point:${['#e0af75','#86b6a9','#bda0d6','#e58c94','#709bc5'][clusters.indexOf(p.cluster)%5]}`} title={p.title}><span>{p.title}</span></button>)}
         </div>

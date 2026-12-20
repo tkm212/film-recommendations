@@ -4,7 +4,7 @@ import { archive } from '../lib/archive.mjs';
 ---
 <Layout title="Discover">
 <div class="container page"><p class="kicker">Beyond the familiar</p><h1>Discover<span class="accent">.</span></h1><p class="lede">The next great screening is waiting.</p>
-{archive.mode==='demo'&&<p class="notice">These are example suggestions and fictional scores, not predictions from a trained model.</p>}
-<section class="recommendations">{archive.recommendations.length?archive.recommendations.map((film,i)=><article class="recommendation"><span class="rec-index">0{i+1}</span><div><p class="kicker">{film.year} / {film.director}</p><h2>{film.title}</h2><p>{film.reason}</p></div><div class="score"><strong>{film.score.toFixed(1)}</strong><span>Example score / 5</span></div></article>):<p class="empty">Recommendations will appear when an unwatched candidate set has been scored and exported.</p>}</section>
+{archive.mode==='demo'?<p class="notice">These are example suggestions and fictional scores, not predictions from a trained model.</p>:<p class="notice">These titles are outside the watched list. Scores are predictions from the saved rating model.</p>}
+<section class="recommendations">{archive.recommendations.length?archive.recommendations.map((film,i)=><article class="recommendation"><span class="rec-index">{String(i+1).padStart(2,'0')}</span><div><p class="kicker">{film.year} / {film.director}</p><h2>{film.title}</h2><p>{film.reason}</p></div><div class="score"><strong>{film.score.toFixed(1)}</strong><span>{archive.mode==='demo'?'Example score / 5':'Predicted rating / 5'}</span></div></article>):<p class="empty">Recommendations will appear when an unwatched candidate set has been scored and exported.</p>}</section>
 </div>
 </Layout>

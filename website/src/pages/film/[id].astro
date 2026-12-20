@@ -16,7 +16,7 @@ const related=neighbours(film);
       <div class="chips">{film.genres.map(genre=><a href={href(`library/?genre=${encodeURIComponent(genre)}`)}>{genre}</a>)}</div>
       <div class="detail-rating"><span>{archive.mode==='demo'?'Example personal rating':'Personal rating'}</span><strong>{film.rating!=null?`★ ${film.rating.toFixed(1)} / 5`:'Unrated'}</strong></div>
       <p class="synopsis">{film.synopsis||'No synopsis is available.'}</p>
-      {film.prediction!=null&&<p class="muted">Model prediction (historical out-of-fold estimate): {film.prediction.toFixed(2)} / 5</p>}
+      {film.prediction!=null&&<p class="muted">Model prediction (out-of-fold estimate): {film.prediction.toFixed(2)} / 5</p>}
       <h2 class="small-title">Viewing history</h2><ul class="viewings">{film.viewings.length?[...film.viewings].sort().reverse().map(d=><li>{displayDate(d)}</li>):<li>No diary entries available.</li>}</ul>
       {film.taste&&<a class="button secondary" href={href(`atlas/?film=${film.id}`)}>Locate in the Taste Atlas ↗</a>}
       </div>
