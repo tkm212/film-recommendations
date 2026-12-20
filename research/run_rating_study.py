@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -53,7 +54,7 @@ def metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
     }
 
 
-def fold_metrics(X: pd.DataFrame, y: pd.Series, predict_fn, n_splits: int) -> dict:
+def fold_metrics(X: pd.DataFrame, y: pd.Series, predict_fn, n_splits: int) -> dict[str, Any]:
     cv = KFold(n_splits=n_splits, shuffle=True, random_state=RANDOM_STATE)
     y_np = y.to_numpy(dtype=float)
     oof = np.zeros(len(y_np))
@@ -62,7 +63,7 @@ def fold_metrics(X: pd.DataFrame, y: pd.Series, predict_fn, n_splits: int) -> di
         pred = predict_fn(X.iloc[train_idx], y.iloc[train_idx], X.iloc[test_idx])
         oof[test_idx] = pred
         per_fold.append(metrics(y_np[test_idx], pred))
-    overall = metrics(y_np, oof)
+    overall: dict[str, Any] = dict(metrics(y_np, oof))
     mae_folds = [row["mae"] for row in per_fold]
     overall["mae_fold_mean"] = float(np.mean(mae_folds))
     overall["mae_fold_std"] = float(np.std(mae_folds, ddof=1)) if len(mae_folds) > 1 else 0.0
@@ -84,7 +85,7 @@ def mean_predict(X_train, y_train, X_test):
 
 
 def crowd_predict(X_train, y_train, X_test):
-    # TMDB vote_average is on a 0–10 scale; Letterboxd ratings are 0.5–5.
+    # TMDB vote_average is on a 0-10 scale; Letterboxd ratings are 0.5-5.
     del X_train, y_train
     return X_test["vote_average"].to_numpy(dtype=float) / 2.0
 
@@ -131,14 +132,14 @@ def weighted_mean_predict(half_life_years: float):
     return _predict
 
 
-def temporal_holdout_weighted(X, y, dates, predict_fn, test_size: float = 0.2) -> dict:
+def temporal_holdout_weighted(X, y, dates, predict_fn, test_size: float = 0.2) -> dict[str, Any]:
     order = np.argsort(dates.to_numpy())
     cut = int(len(order) * (1 - test_size))
     train_idx, test_idx = order[:cut], order[cut:]
     pred, weights = predict_fn(X.iloc[train_idx], y.iloc[train_idx], dates.iloc[train_idx], X.iloc[test_idx])
-    result = metrics(y.iloc[test_idx].to_numpy(dtype=float), pred)
-    result["n_train"] = int(len(train_idx))
-    result["n_test"] = int(len(test_idx))
+    result: dict[str, Any] = dict(metrics(y.iloc[test_idx].to_numpy(dtype=float), pred))
+    result["n_train"] = len(train_idx)
+    result["n_test"] = len(test_idx)
     result["n_eff"] = effective_sample_size(weights)
     result["test_start"] = str(pd.Timestamp(dates.iloc[test_idx].min()).date())
     result["test_end"] = str(pd.Timestamp(dates.iloc[test_idx].max()).date())
@@ -146,24 +147,26 @@ def temporal_holdout_weighted(X, y, dates, predict_fn, test_size: float = 0.2) -
     return result
 
 
-def temporal_holdout(X: pd.DataFrame, y: pd.Series, dates: pd.Series, predict_fn, test_size: float = 0.2) -> dict:
+def temporal_holdout(
+    X: pd.DataFrame, y: pd.Series, dates: pd.Series, predict_fn, test_size: float = 0.2
+) -> dict[str, Any]:
     order = np.argsort(dates.to_numpy())
     cut = int(len(order) * (1 - test_size))
     train_idx, test_idx = order[:cut], order[cut:]
     pred = predict_fn(X.iloc[train_idx], y.iloc[train_idx], X.iloc[test_idx])
-    result = metrics(y.iloc[test_idx].to_numpy(dtype=float), pred)
-    result["n_train"] = int(len(train_idx))
-    result["n_test"] = int(len(test_idx))
+    result: dict[str, Any] = dict(metrics(y.iloc[test_idx].to_numpy(dtype=float), pred))
+    result["n_train"] = len(train_idx)
+    result["n_test"] = len(test_idx)
     result["test_start"] = str(pd.Timestamp(dates.iloc[test_idx].min()).date())
     result["test_end"] = str(pd.Timestamp(dates.iloc[test_idx].max()).date())
     return result
 
 
-def dataset_summary(raw: pd.DataFrame, y: pd.Series) -> dict:
+def dataset_summary(raw: pd.DataFrame, y: pd.Series) -> dict[str, Any]:
     ratings = y.to_numpy(dtype=float)
     counts = pd.Series(ratings).value_counts().sort_index()
     return {
-        "n": int(len(raw)),
+        "n": len(raw),
         "date_min": str(pd.Timestamp(raw["Date"].min()).date()),
         "date_max": str(pd.Timestamp(raw["Date"].max()).date()),
         "rating_mean": float(ratings.mean()),
@@ -186,7 +189,7 @@ def main() -> None:
     X = features.drop(columns=[TARGET_COLUMN])
     summary = dataset_summary(raw, y)
 
-    results: dict = {"dataset": summary, "cv": {}, "temporal": {}, "ablation": {}}
+    results: dict[str, Any] = {"dataset": summary, "cv": {}, "temporal": {}, "ablation": {}}
 
     predictors = {
         "Train-mean baseline": mean_predict,
@@ -228,19 +231,22 @@ def main() -> None:
         "Ridge + TF-IDF (baseline)": MODEL_BUILDERS["Ridge + TF-IDF (baseline)"],
         "Gradient boosting + TF-IDF + embeddings": MODEL_BUILDERS["Gradient boosting + TF-IDF + embeddings"],
     }
+    discount_temporal: dict[str, Any] = {}
+    for half_life in HALF_LIVES_YEARS:
+        bucket: dict[str, Any] = {}
+        for name, builder in discount_models.items():
+            print(f"Discount temporal h={half_life} {name}", flush=True)
+            predict = (
+                weighted_mean_predict(half_life) if builder is None else weighted_model_predict(builder, half_life)
+            )
+            bucket[name] = temporal_holdout_weighted(X, y, dates, predict)
+        discount_temporal[str(half_life)] = bucket
     results["discount"] = {
         "half_lives_years": list(HALF_LIVES_YEARS),
         "predeclared_half_life_years": PREDECLARED_HALF_LIFE,
         "reference": "newest training diary date",
-        "temporal": {},
+        "temporal": discount_temporal,
     }
-    for half_life in HALF_LIVES_YEARS:
-        bucket: dict = {}
-        for name, builder in discount_models.items():
-            print(f"Discount temporal h={half_life} {name}", flush=True)
-            predict = weighted_mean_predict(half_life) if builder is None else weighted_model_predict(builder, half_life)
-            bucket[name] = temporal_holdout_weighted(X, y, dates, predict)
-        results["discount"]["temporal"][str(half_life)] = bucket
 
     OUT.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"Wrote {OUT}", flush=True)
