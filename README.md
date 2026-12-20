@@ -29,6 +29,8 @@ uv run python scripts/main.py --ingest
 
 Use `--port` to serve on a different port.
 
+The Taste map page can generate a short AI summary at the bottom when `OPENAI_API_KEY` is set in `.env` (see `.env.example`).
+
 ### Self-improving model search
 
 `scripts/hillclimb.py` runs a recursive hillclimb over model families, TF-IDF sizes, embedding PCA depth, boosting knobs, and film-culture features (release era, runtime buckets, cast/plot text):

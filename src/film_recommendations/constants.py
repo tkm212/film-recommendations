@@ -5,6 +5,15 @@ from pathlib import Path
 # --- TMDB / HTTP ---
 TMDB_BASE = "https://api.themoviedb.org/3"
 TMDB_API_KEY_ENV_VAR = "API_KEY"
+
+# --- OpenAI (optional taste-map narrative) ---
+OPENAI_API_KEY_ENV_VAR = "OPENAI_API_KEY"
+OPENAI_MODEL_ENV_VAR = "OPENAI_MODEL"
+OPENAI_API_BASE_ENV_VAR = "OPENAI_API_BASE_URL"
+DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
+DEFAULT_OPENAI_CHAT_URL = "https://api.openai.com/v1/chat/completions"
+OPENAI_NARRATIVE_MAX_TOKENS = 450
+OPENAI_REQUEST_TIMEOUT_S = 60
 TMDB_DEFAULT_HEADERS = {
     "Accept": "application/json",
 }

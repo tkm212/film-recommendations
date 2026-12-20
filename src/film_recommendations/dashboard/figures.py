@@ -303,8 +303,8 @@ def taste_reference_figure(
         "zeroline": False,
         "linecolor": UNIVERSE_AXIS,
         "tickfont": {"color": "#9aa3c7", "size": 11},
-        "titlefont": {"color": "#c5c9e0", "size": 12},
     }
+    axis_title_font = {"color": "#c5c9e0", "size": 12}
 
     fig.update_layout(
         height=340,
@@ -317,10 +317,8 @@ def taste_reference_figure(
         paper_bgcolor=UNIVERSE_PANEL_BG,
         plot_bgcolor=UNIVERSE_PANEL_BG,
         font={"color": "#c5c9e0"},
-        xaxis_title=labels[x_col],
-        yaxis_title=labels[y_col],
-        xaxis=axis_style,
-        yaxis=axis_style,
+        xaxis={**axis_style, "title": {"text": labels[x_col], "font": axis_title_font}},
+        yaxis={**axis_style, "title": {"text": labels[y_col], "font": axis_title_font}},
         margin={"l": 48, "r": 8, "t": 52, "b": 48},
         uirevision=uirevision or "taste-reference",
         showlegend=False,

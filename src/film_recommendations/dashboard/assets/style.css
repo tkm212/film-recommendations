@@ -561,3 +561,26 @@ body {
 .universe-panel .js-plotly-plot .plotly .modebar {
   background: rgba(6, 8, 20, 0.85) !important;
 }
+
+.taste-ai-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.taste-ai-summary {
+  min-height: 4.5rem;
+}
+
+.taste-ai-paragraph {
+  color: #1e293b;
+  line-height: 1.65;
+  margin: 0 0 0.85rem;
+}
+
+.taste-ai-paragraph:last-child {
+  margin-bottom: 0;
+}
