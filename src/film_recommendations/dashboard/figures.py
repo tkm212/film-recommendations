@@ -229,7 +229,7 @@ def taste_reference_figure(
     library_overlay: pd.DataFrame | None = None,
 ) -> go.Figure:
     """2D WebGL starfield of TMDB titles, colored by era; library points as highlights."""
-    from ..film_taste_space import projection_columns
+    from ..taste.space import projection_columns
 
     x_col, y_col, _z_col = projection_columns(projection)
     background, _ = _split_taste_map_layers(films_df, None)
@@ -337,7 +337,7 @@ def taste_map_figure(
     uirevision: str | None = None,
 ) -> go.Figure:
     """2D or 3D scatter of your library subset (TMDB cloud lives on the reference chart)."""
-    from ..film_taste_space import projection_columns
+    from ..taste.space import projection_columns
 
     x_col, y_col, z_col = projection_columns(projection)
     if films_df.empty or x_col not in films_df.columns:

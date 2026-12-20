@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from film_recommendations.film_universe import (
+from film_recommendations.data.universe import (
     build_tmdb_catalog,
     merge_catalog_with_personal,
     personal_letterboxd_union,
@@ -65,7 +65,7 @@ class TestBuildCatalog:
                 return page1
             return {"results": [], "total_pages": 10}
 
-        with patch("film_recommendations.film_universe.tmdb_discover_movies", side_effect=fake_discover):
+        with patch("film_recommendations.data.universe.tmdb_discover_movies", side_effect=fake_discover):
             df = build_tmdb_catalog(2, vote_count_gte=0)
         assert len(df) == 2
         assert set(df["tmdb_id"]) == {1, 2}

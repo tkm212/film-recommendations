@@ -13,8 +13,8 @@ from sklearn.decomposition import PCA
 from sklearn.metrics.pairwise import cosine_distances
 from sklearn.preprocessing import StandardScaler
 
-from .constants import DEFAULT_N_CLUSTERS, RANDOM_STATE
-from .embeddings import embedding_column_names
+from ..constants import DEFAULT_N_CLUSTERS, RANDOM_STATE
+from ..ml.embeddings import embedding_column_names
 
 PCA_COMPONENTS = 3
 UMAP_COLUMNS = ("um1", "um2", "um3")

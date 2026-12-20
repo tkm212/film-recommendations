@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from film_recommendations.discovery import discover_recommendations
+from film_recommendations.taste.discovery import discover_recommendations
 
 
 @pytest.fixture

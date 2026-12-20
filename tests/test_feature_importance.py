@@ -1,4 +1,4 @@
-"""Tests for film_recommendations.feature_importance."""
+"""Tests for film_recommendations.ml.importance."""
 
 from __future__ import annotations
 
@@ -8,19 +8,19 @@ from unittest.mock import patch
 import pandas as pd
 import pytest
 
-from film_recommendations.feature_importance import (
+from film_recommendations.ml.fitting import create_transformed_features, fit_pipeline, split_train_test
+from film_recommendations.ml.importance import (
     analyze_model,
     coefficient_importance,
     group_importance,
 )
-from film_recommendations.ml_fitting import create_transformed_features, fit_pipeline, split_train_test
 
 
 @pytest.fixture
 def fitted_model(sample_features_df: pd.DataFrame, tmp_path: Path):
     data, _y = create_transformed_features(sample_features_df)
     X_train, y_train, _, _ = split_train_test(data)
-    with patch("film_recommendations.ml_fitting.joblib.dump"):
+    with patch("film_recommendations.ml.fitting.joblib.dump"):
         pipe = fit_pipeline(X_train, y_train, save_path=str(tmp_path / "m.joblib"))
     return pipe, X_train, y_train
 

@@ -6,14 +6,14 @@ from dash import Input, Output, callback, callback_context, dcc, html
 from dash.development.base_component import Component
 from dash.exceptions import PreventUpdate
 
-from ...film_taste_space import (
+from ...taste.narrative import generate_taste_narrative
+from ...taste.space import (
     cluster_insights,
     cluster_summary,
     nearest_neighbor_films,
     nonlinear_projection_label,
     recommend_similar_films,
 )
-from ...taste_narrative import generate_taste_narrative
 from .. import data
 from ..components import card, data_table, page_header, section_title
 from ..figures import empty_figure, taste_map_figure, taste_reference_figure, taste_timeline_figure

@@ -9,6 +9,13 @@
 This is a repository to predict what films a user will like based off past ratings. This will leverage machine learning techniques.
 This is currently a side-project so needs a lot of work to get into good shape!
 
+The Python package is organised by responsibility:
+
+- `film_recommendations.data` loads Letterboxd exports, cleans them, and builds TMDB features and catalogues.
+- `film_recommendations.ml` trains, compares, and searches rating models.
+- `film_recommendations.taste` builds the taste map, discovery recommendations, and taste summaries.
+- `film_recommendations.dashboard` serves the Dash applications.
+
 - **Github repository**: <https://github.com/tkm212/film-recommendations/>
 - **Documentation** <https://tkm212.github.io/film-recommendations/>
 

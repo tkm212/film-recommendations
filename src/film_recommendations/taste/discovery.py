@@ -5,8 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .constants import RANDOM_STATE
-from .film_taste_space import _film_key, recommend_similar_films
+from ..constants import RANDOM_STATE
+from .space import _film_key, recommend_similar_films
 
 
 def _pick_anchors(library: pd.DataFrame, n_anchors: int, rng: np.random.Generator) -> pd.DataFrame:

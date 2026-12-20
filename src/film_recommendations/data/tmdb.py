@@ -10,7 +10,7 @@ from typing import Any
 import pandas as pd
 import requests
 
-from .constants import (
+from ..constants import (
     CACHE_DIR,
     TMDB_BASE,
     TMDB_CACHE_SLEEP_S,
@@ -18,7 +18,7 @@ from .constants import (
     TMDB_REQUEST_TIMEOUT_S,
     TMDB_RETRY_BACKOFF_S,
 )
-from .data_access import create_tmdb_session, get_tmdb_api_key
+from .access import create_tmdb_session, get_tmdb_api_key
 
 logger = logging.getLogger(__name__)
 

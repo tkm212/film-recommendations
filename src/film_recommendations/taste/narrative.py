@@ -12,7 +12,7 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
-from .constants import (
+from ..constants import (
     DEFAULT_OPENAI_CHAT_URL,
     DEFAULT_OPENAI_MODEL,
     OPENAI_API_BASE_ENV_VAR,
@@ -21,7 +21,7 @@ from .constants import (
     OPENAI_NARRATIVE_MAX_TOKENS,
     OPENAI_REQUEST_TIMEOUT_S,
 )
-from .film_taste_space import cluster_insights, cluster_summary, nonlinear_projection_label
+from .space import cluster_insights, cluster_summary, nonlinear_projection_label
 
 logger = logging.getLogger(__name__)
 

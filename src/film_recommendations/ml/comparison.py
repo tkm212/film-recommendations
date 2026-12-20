@@ -12,8 +12,8 @@ from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_err
 from sklearn.model_selection import KFold, cross_val_predict
 from sklearn.pipeline import Pipeline
 
-from .constants import DEFAULT_SNAP_STEP, N_FOLDS, RANDOM_STATE, RATING_CLIP_MAX, RATING_CLIP_MIN
-from .model_specs import MODEL_BUILDERS
+from ..constants import DEFAULT_SNAP_STEP, N_FOLDS, RANDOM_STATE, RATING_CLIP_MAX, RATING_CLIP_MIN
+from .specs import MODEL_BUILDERS
 
 logger = logging.getLogger(__name__)
 

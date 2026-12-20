@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .constants import EMBEDDING_DIM, EMBEDDING_MODEL_NAME
+from ..constants import EMBEDDING_DIM, EMBEDDING_MODEL_NAME
 
 logger = logging.getLogger(__name__)
 

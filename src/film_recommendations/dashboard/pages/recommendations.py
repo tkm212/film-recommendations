@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from dash import Input, Output, State, callback, callback_context, dcc, html
 
-from ...discovery import discover_recommendations
+from ...taste.discovery import discover_recommendations
 from .. import data
 from ..components import card, data_table, page_header
 from ..theme import COLORS

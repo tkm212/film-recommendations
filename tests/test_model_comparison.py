@@ -1,4 +1,4 @@
-"""Tests for film_recommendations.model_comparison."""
+"""Tests for film_recommendations.ml.comparison."""
 
 from __future__ import annotations
 
@@ -7,13 +7,13 @@ import pandas as pd
 import pytest
 
 from film_recommendations.constants import EMBEDDING_DIM
-from film_recommendations.model_comparison import (
+from film_recommendations.ml.comparison import (
     best_model_name,
     compare_models,
     evaluate_predictions,
     resolve_model_name,
 )
-from film_recommendations.model_specs import MODEL_BUILDERS
+from film_recommendations.ml.specs import MODEL_BUILDERS
 
 
 @pytest.fixture

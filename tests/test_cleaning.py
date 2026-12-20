@@ -1,4 +1,4 @@
-"""Tests for film_recommendations.cleaning: behaviour and return types."""
+"""Tests for film_recommendations.data.cleaning: behaviour and return types."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from conftest import assert_return_type
 
-from film_recommendations.cleaning import clean_data
+from film_recommendations.data.cleaning import clean_data
 
 
 class TestCleanData:

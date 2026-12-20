@@ -176,7 +176,7 @@ def films_with_clusters(
     subset: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Return films with KMeans labels recomputed in the active projection."""
-    from ..film_taste_space import cluster_coordinates, projection_columns
+    from ..taste.space import cluster_coordinates, projection_columns
 
     df = (subset if subset is not None else get_taste_films()).copy()
     if not has_taste_space():

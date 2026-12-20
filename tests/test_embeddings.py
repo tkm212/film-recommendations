@@ -1,4 +1,4 @@
-"""Tests for film_recommendations.embeddings."""
+"""Tests for film_recommendations.ml.embeddings."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from film_recommendations.constants import EMBEDDING_DIM
-from film_recommendations.embeddings import (
+from film_recommendations.ml.embeddings import (
     attach_embeddings,
     combined_film_text,
     embedding_column_names,
@@ -60,7 +60,7 @@ class TestAttachEmbeddings:
         cached = pd.DataFrame({f"emb_{i}": [float(i)] for i in range(EMBEDDING_DIM)})
         cached.to_csv(cache, index=False)
 
-        with patch("film_recommendations.embeddings.compute_text_embeddings") as mock_encode:
+        with patch("film_recommendations.ml.embeddings.compute_text_embeddings") as mock_encode:
             result = attach_embeddings(features, cache)
 
         mock_encode.assert_not_called()
@@ -79,7 +79,7 @@ class TestAttachEmbeddings:
         fake_vectors = np.arange(2 * EMBEDDING_DIM, dtype=np.float32).reshape(2, EMBEDDING_DIM)
 
         with patch(
-            "film_recommendations.embeddings.compute_text_embeddings",
+            "film_recommendations.ml.embeddings.compute_text_embeddings",
             return_value=fake_vectors,
         ) as mock_encode:
             result = attach_embeddings(features, cache)

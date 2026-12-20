@@ -1,4 +1,4 @@
-"""Tests for film_recommendations.tmdb_client: behaviour and return types."""
+"""Tests for film_recommendations.data.tmdb: behaviour and return types."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from conftest import assert_return_type
 
-from film_recommendations.tmdb_client import (
+from film_recommendations.data.tmdb import (
     _cache_path,
     cached_get,
     tmdb_movie_details,
@@ -40,7 +40,7 @@ class TestCachedGet:
     def test_returns_dict_type_on_cache_hit(self, tmp_path: Path) -> None:
         cache_file = tmp_path / "cached.json"
         cache_file.write_text(json.dumps({"results": []}), encoding="utf-8")
-        with patch("film_recommendations.tmdb_client._cache_path", return_value=cache_file):
+        with patch("film_recommendations.data.tmdb._cache_path", return_value=cache_file):
             result = cached_get("https://example.com", {}, "key")
         assert_return_type(result, dict)
         assert result == {"results": []}
@@ -53,9 +53,9 @@ class TestCachedGet:
         mock_response.raise_for_status = MagicMock()
         mock_session.get.return_value = mock_response
         with (
-            patch("film_recommendations.tmdb_client._cache_path", return_value=cache_file),
+            patch("film_recommendations.data.tmdb._cache_path", return_value=cache_file),
             patch(
-                "film_recommendations.tmdb_client.create_tmdb_session",
+                "film_recommendations.data.tmdb.create_tmdb_session",
                 return_value=mock_session,
             ),
         ):
@@ -73,9 +73,9 @@ class TestCachedGet:
         mock_response.raise_for_status.side_effect = req.HTTPError("404")
         mock_session.get.return_value = mock_response
         with (
-            patch("film_recommendations.tmdb_client._cache_path", return_value=cache_file),
+            patch("film_recommendations.data.tmdb._cache_path", return_value=cache_file),
             patch(
-                "film_recommendations.tmdb_client.create_tmdb_session",
+                "film_recommendations.data.tmdb.create_tmdb_session",
                 return_value=mock_session,
             ),
             pytest.raises(RuntimeError) as exc_info,
@@ -108,9 +108,9 @@ class TestTmdbSearchMovie:
         expected_title: str | None,
     ) -> None:
         with (
-            patch("film_recommendations.tmdb_client.get_tmdb_api_key", return_value="test-key"),
+            patch("film_recommendations.data.tmdb.get_tmdb_api_key", return_value="test-key"),
             patch(
-                "film_recommendations.tmdb_client.cached_get",
+                "film_recommendations.data.tmdb.cached_get",
                 return_value=cached_return,
             ),
         ):
@@ -124,9 +124,9 @@ class TestTmdbSearchMovie:
 
     def test_includes_year_in_params_when_given(self) -> None:
         with (
-            patch("film_recommendations.tmdb_client.get_tmdb_api_key", return_value="test-key"),
+            patch("film_recommendations.data.tmdb.get_tmdb_api_key", return_value="test-key"),
             patch(
-                "film_recommendations.tmdb_client.cached_get",
+                "film_recommendations.data.tmdb.cached_get",
                 return_value={"results": [{"title": "Inception", "popularity": 10.0}]},
             ) as mock_get,
         ):
@@ -140,9 +140,9 @@ class TestTmdbMovieDetails:
 
     def test_returns_dict_type(self) -> None:
         with (
-            patch("film_recommendations.tmdb_client.get_tmdb_api_key", return_value="test-key"),
+            patch("film_recommendations.data.tmdb.get_tmdb_api_key", return_value="test-key"),
             patch(
-                "film_recommendations.tmdb_client.cached_get",
+                "film_recommendations.data.tmdb.cached_get",
                 return_value={"id": 27205, "title": "Inception"},
             ),
         ):

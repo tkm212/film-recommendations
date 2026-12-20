@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from film_recommendations.comparison_dashboard import create_comparison_app
+from film_recommendations.dashboard.comparison import create_comparison_app
 
 logger = logging.getLogger(__name__)
 
