@@ -5,9 +5,9 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from film_recommendations.cleaning import clean_watched_data
-from film_recommendations.film_universe import merge_catalog_with_personal
-from film_recommendations.watch_history import (
+from film_recommendations.data.cleaning import clean_watched_data
+from film_recommendations.data.universe import merge_catalog_with_personal
+from film_recommendations.data.watch_history import (
     dedupe_watches,
     load_watch_history,
     merge_letterboxd_ratings,

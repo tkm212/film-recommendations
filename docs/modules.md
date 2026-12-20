@@ -1,6 +1,6 @@
-::: film_recommendations.data_access
-::: film_recommendations.cleaning
-::: film_recommendations.tmdb_client
-::: film_recommendations.feature_extraction
-::: film_recommendations.ml_fitting
+::: film_recommendations.data.access
+::: film_recommendations.data.cleaning
+::: film_recommendations.data.tmdb
+::: film_recommendations.data.features
+::: film_recommendations.ml.fitting
 ::: film_recommendations.constants

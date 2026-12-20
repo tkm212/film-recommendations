@@ -20,7 +20,6 @@ import joblib
 import pandas as pd
 from sklearn.metrics import mean_absolute_error
 
-from film_recommendations.cleaning import clean_data
 from film_recommendations.constants import (
     DEFAULT_N_CLUSTERS,
     DEFAULT_UNIVERSE_MAX_FILMS,
@@ -35,28 +34,29 @@ from film_recommendations.constants import (
 )
 from film_recommendations.dashboard import create_app
 from film_recommendations.dashboard import data as dashboard_data
-from film_recommendations.data_access import get_film_ratings
-from film_recommendations.embeddings import add_merged_text, attach_embeddings, embedding_column_names
-from film_recommendations.feature_extraction import create_features
-from film_recommendations.feature_importance import analyze_model
-from film_recommendations.film_taste_space import attach_taste_coordinates, load_embedding_matrix
-from film_recommendations.film_universe import (
+from film_recommendations.data.access import get_film_ratings
+from film_recommendations.data.cleaning import clean_data
+from film_recommendations.data.features import create_features
+from film_recommendations.data.universe import (
     expected_universe_count,
     load_universe_for_ingest,
     personal_letterboxd_union,
 )
-from film_recommendations.ml_fitting import (
-    create_transformed_features,
-    evaluate_rating_predictions,
-)
-from film_recommendations.model_comparison import (
+from film_recommendations.data.watch_history import load_my_films, tag_library_membership
+from film_recommendations.ml.comparison import (
     build_model_by_name,
     compare_models,
     fit_model,
     resolve_model_name,
 )
-from film_recommendations.model_specs import MODEL_BUILDERS
-from film_recommendations.watch_history import load_my_films, tag_library_membership
+from film_recommendations.ml.embeddings import add_merged_text, attach_embeddings, embedding_column_names
+from film_recommendations.ml.fitting import (
+    create_transformed_features,
+    evaluate_rating_predictions,
+)
+from film_recommendations.ml.importance import analyze_model
+from film_recommendations.ml.specs import MODEL_BUILDERS
+from film_recommendations.taste.space import attach_taste_coordinates, load_embedding_matrix
 
 logger = logging.getLogger(__name__)
 

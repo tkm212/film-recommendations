@@ -1,4 +1,4 @@
-"""Tests for film_recommendations.feature_extraction: behaviour and return types."""
+"""Tests for film_recommendations.data.features: behaviour and return types."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 from conftest import assert_return_type
 
-from film_recommendations.feature_extraction import (
+from film_recommendations.data.features import (
     create_features,
     extract_features_from_tmdb,
     safe_float,
@@ -134,15 +134,15 @@ class TestCreateFeatures:
         })
         with (
             patch(
-                "film_recommendations.feature_extraction.tmdb_search_movie",
+                "film_recommendations.data.features.tmdb_search_movie",
                 return_value={"id": 27205},
             ),
             patch(
-                "film_recommendations.feature_extraction.tmdb_movie_details",
+                "film_recommendations.data.features.tmdb_movie_details",
                 return_value={"id": 27205, "title": "Inception"},
             ),
             patch(
-                "film_recommendations.feature_extraction.extract_features_from_tmdb",
+                "film_recommendations.data.features.extract_features_from_tmdb",
                 return_value={"tmdb_id": 27205, "title_tmdb": "Inception"},
             ),
         ):
@@ -160,7 +160,7 @@ class TestCreateFeatures:
             "Rating": [3.0],
         })
         with patch(
-            "film_recommendations.feature_extraction.tmdb_search_movie",
+            "film_recommendations.data.features.tmdb_search_movie",
             return_value=None,
         ):
             features_df, missing = create_features(df)

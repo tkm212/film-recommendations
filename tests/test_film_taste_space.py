@@ -1,4 +1,4 @@
-"""Tests for film_recommendations.film_taste_space."""
+"""Tests for film_recommendations.taste.space."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from film_recommendations.film_taste_space import (
+from film_recommendations.taste.space import (
     attach_taste_coordinates,
     build_taste_space,
     cluster_coordinates,

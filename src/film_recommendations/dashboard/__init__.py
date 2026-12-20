@@ -5,7 +5,7 @@ DataFrame produced by the training pipeline and returns a ready-to-run Dash
 app with four pages: Overview (/), Films (/films), Model (/model) and About (/about).
 
 Cross-validated model benchmarks live in a separate comparison dashboard
-(scripts/compare.py → film_recommendations.comparison_dashboard.create_comparison_app).
+(scripts/compare.py → film_recommendations.dashboard.comparison.create_comparison_app).
 
 The building blocks (theme tokens, components, figures, data helpers) are
 importable individually for composing new dashboards:

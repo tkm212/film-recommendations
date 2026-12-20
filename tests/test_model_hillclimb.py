@@ -1,4 +1,4 @@
-"""Tests for film_recommendations.model_hillclimb."""
+"""Tests for film_recommendations.ml.hillclimb."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from film_recommendations.model_hillclimb import (
+from film_recommendations.ml.hillclimb import (
     ModelRecipe,
     build_recipe_pipeline,
     enrich_film_features,

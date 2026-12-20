@@ -23,10 +23,10 @@ if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from film_recommendations.constants import EMBEDDING_CACHE_FILE, TARGET_COLUMN  # noqa: E402
-from film_recommendations.embeddings import add_merged_text, attach_embeddings, embedding_column_names  # noqa: E402
-from film_recommendations.ml_fitting import create_transformed_features, evaluate_rating_predictions  # noqa: E402
-from film_recommendations.model_comparison import cross_validate_model  # noqa: E402
-from film_recommendations.model_hillclimb import (  # noqa: E402
+from film_recommendations.ml.comparison import cross_validate_model  # noqa: E402
+from film_recommendations.ml.embeddings import add_merged_text, attach_embeddings, embedding_column_names  # noqa: E402
+from film_recommendations.ml.fitting import create_transformed_features, evaluate_rating_predictions  # noqa: E402
+from film_recommendations.ml.hillclimb import (  # noqa: E402
     DEFAULT_HISTORY_FILE,
     DEFAULT_STATE_FILE,
     build_recipe_pipeline,

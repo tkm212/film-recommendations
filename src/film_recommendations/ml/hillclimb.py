@@ -18,7 +18,7 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from .constants import (
+from ..constants import (
     CATEGORICAL_FEATURES,
     HGB_SVD_COMPONENTS,
     N_FOLDS,
@@ -28,10 +28,10 @@ from .constants import (
     TFIDF_MIN_DF,
     TFIDF_NGRAM_RANGE,
 )
+from .comparison import cross_validate_model, evaluate_predictions
 from .embeddings import embedding_column_names
-from .ml_fitting import _identity, _split_on_pipe
-from .model_comparison import cross_validate_model, evaluate_predictions
-from .model_specs import AdaptiveTruncatedSVD, _embedding_branch
+from .fitting import _identity, _split_on_pipe
+from .specs import AdaptiveTruncatedSVD, _embedding_branch
 
 logger = logging.getLogger(__name__)
 

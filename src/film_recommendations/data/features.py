@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 from tqdm.auto import tqdm
 
-from .constants import TOP_CAST_COUNT
-from .tmdb_client import tmdb_movie_details, tmdb_search_movie
+from ..constants import TOP_CAST_COUNT
+from .tmdb import tmdb_movie_details, tmdb_search_movie
 
 logger = logging.getLogger(__name__)
 

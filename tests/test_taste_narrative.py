@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 import pandas as pd
 import pytest
 
-from film_recommendations.taste_narrative import (
+from film_recommendations.taste.narrative import (
     build_narrative_context,
     clear_narrative_cache,
     generate_taste_narrative,
@@ -37,7 +37,7 @@ class TestGenerateNarrative:
     def test_missing_api_key_returns_message(self, sample_features_df: pd.DataFrame) -> None:
         df = sample_features_df.assign(Rating=4.0, cluster=0, cluster_label="Cluster 1")
         with patch(
-            "film_recommendations.taste_narrative.narrative_settings", return_value=(None, "gpt-4o-mini", "http://x")
+            "film_recommendations.taste.narrative.narrative_settings", return_value=(None, "gpt-4o-mini", "http://x")
         ):
             text, err = generate_taste_narrative(
                 df, projection="pca", n_clusters=3, genres=None, languages=None, years=None, ratings=None
@@ -51,10 +51,10 @@ class TestGenerateNarrative:
         mock_post = MagicMock()
         with (
             patch(
-                "film_recommendations.taste_narrative.narrative_settings",
+                "film_recommendations.taste.narrative.narrative_settings",
                 return_value=("sk-test", "gpt-4o-mini", "http://x"),
             ),
-            patch("film_recommendations.taste_narrative.requests.post", mock_post) as post,
+            patch("film_recommendations.taste.narrative.requests.post", mock_post) as post,
         ):
             mock_response = MagicMock()
             mock_response.raise_for_status = MagicMock()
@@ -75,10 +75,10 @@ class TestGenerateNarrative:
         df = sample_features_df.assign(Rating=4.0, cluster=0, cluster_label="Cluster 1")
         with (
             patch(
-                "film_recommendations.taste_narrative.narrative_settings",
+                "film_recommendations.taste.narrative.narrative_settings",
                 return_value=("sk-test", "gpt-4o-mini", "http://x"),
             ),
-            patch("film_recommendations.taste_narrative.requests.post") as post,
+            patch("film_recommendations.taste.narrative.requests.post") as post,
         ):
             mock_response = MagicMock()
             mock_response.raise_for_status = MagicMock()

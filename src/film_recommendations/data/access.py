@@ -8,7 +8,7 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
-from .constants import DEFAULT_RATINGS_PATH, TMDB_API_KEY_ENV_VAR, TMDB_DEFAULT_HEADERS
+from ..constants import DEFAULT_RATINGS_PATH, TMDB_API_KEY_ENV_VAR, TMDB_DEFAULT_HEADERS
 
 logger = logging.getLogger(__name__)
 
