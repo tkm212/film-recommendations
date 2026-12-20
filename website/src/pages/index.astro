@@ -1,0 +1,24 @@
+---
+import Layout from '../layouts/Layout.astro';
+import FilmCard from '../components/FilmCard.astro';
+import { archive, films, ratings, mean, distinct, href, compareRecent } from '../lib/archive.mjs';
+const favourites = [...ratings].sort((a,b)=>b.rating-a.rating || a.title.localeCompare(b.title)).slice(0,6);
+const recent = films.filter(f=>f.viewings.length).sort(compareRecent).slice(0,6);
+---
+<Layout title="Home">
+  <section class="hero" style={`--hero-image:url('${href("screening-hero.webp")}')`}>
+    <div class="hero-content"><p class="kicker">A personal cinema archive</p><h1>A life<br/>through <em>film.</em></h1><p>A record of what I've watched, what stays with me, and where cinema might take me next.</p><div class="actions"><a class="button primary" href={href('library/')}>Explore the library <span>↗</span></a><a class="button secondary" href={href('atlas/')}>Enter the Taste Atlas</a></div></div>
+    <div class="hero-credit">The Screening Room / A living archive</div>
+  </section>
+  <div class="container">
+    <section class="stats" aria-label="Archive overview">
+      <div><span>Films in the archive</span><strong>{films.length}</strong></div>
+      <div><span>Average personal rating</span><strong>{mean}<small> / 5</small></strong></div>
+      <div><span>Languages explored</span><strong>{distinct('language').length}</strong></div>
+      <div><span>Viewing entries</span><strong>{films.reduce((n,f)=>n+f.viewings.length,0)}</strong></div>
+    </section>
+    <section class="section"><div class="section-head"><div><p class="kicker">The collection</p><h2>All-time favourites</h2></div><a href={href('library/?sort=rating')}>View library ↗</a></div><div class="poster-grid">{favourites.map(film=><FilmCard film={film}/>)}</div></section>
+    <section class="section"><div class="section-head"><div><p class="kicker">The diary</p><h2>Recently watched</h2></div><a href={href('library/?sort=recent')}>Browse all ↗</a></div><div class="poster-grid">{recent.map(film=><FilmCard film={film}/>)}</div></section>
+    <section class="editorial"><div><p class="kicker">A different way to explore</p><h2>The cinema of my mind.</h2><p>Step inside an interactive landscape of film similarities. Follow connections across decades, genres and countries.</p><a class="button primary" href={href('atlas/')}>Explore my taste ↗</a></div><div class={`constellation${films.filter(f=>f.taste).length>80?' dense':''}`} aria-hidden="true">{films.filter(f=>f.taste).map(f=><i style={`left:${f.taste.x*100}%;top:${f.taste.y*100}%;--dot:${f.taste.cluster === 'Drama' ? '#d49c83' : '#b6ac7e'}`}></i>)}</div></section>
+  </div>
+</Layout>

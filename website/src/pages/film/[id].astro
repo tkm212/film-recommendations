@@ -1,0 +1,26 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import FilmCard from '../../components/FilmCard.astro';
+import { films, archive, href, neighbours, displayDate } from '../../lib/archive.mjs';
+export function getStaticPaths() { return films.map(film=>({params:{id:film.id},props:{film}})); }
+const {film}=Astro.props;
+const related=neighbours(film);
+---
+<Layout title={film.title}>
+  <div class="container page">
+    <a class="back" href={href('library/')}>← Back to library</a>
+    <section class="film-detail">
+      <div class="detail-poster"><FilmCard film={film}/></div>
+      <div><p class="kicker">{film.year || 'Unknown year'} {film.director && ` / ${film.director}`}</p><h1>{film.title}<span class="accent">.</span></h1>
+      <p class="lede">{[film.runtime?`${film.runtime} min`:null,film.language,...film.countries].filter(Boolean).join(' · ')}</p>
+      <div class="chips">{film.genres.map(genre=><a href={href(`library/?genre=${encodeURIComponent(genre)}`)}>{genre}</a>)}</div>
+      <div class="detail-rating"><span>{archive.mode==='demo'?'Example personal rating':'Personal rating'}</span><strong>{film.rating!=null?`★ ${film.rating.toFixed(1)} / 5`:'Unrated'}</strong></div>
+      <p class="synopsis">{film.synopsis||'No synopsis is available.'}</p>
+      {film.prediction!=null&&<p class="muted">Model prediction (out-of-fold estimate): {film.prediction.toFixed(2)} / 5</p>}
+      <h2 class="small-title">Viewing history</h2><ul class="viewings">{film.viewings.length?[...film.viewings].sort().reverse().map(d=><li>{displayDate(d)}</li>):<li>No diary entries available.</li>}</ul>
+      {film.taste&&<a class="button secondary" href={href(`atlas/?film=${film.id}`)}>Locate in the Taste Atlas ↗</a>}
+      </div>
+    </section>
+    {related.length>0&&<section class="section"><div class="section-head"><div><p class="kicker">Discovery</p><h2>Nearby films</h2></div><span class="muted">{archive.mode==='demo'?'Illustrative map proximity':'Map proximity'}</span></div><div class="poster-grid related-grid">{related.map(f=><FilmCard film={f}/>)}</div></section>}
+  </div>
+</Layout>
